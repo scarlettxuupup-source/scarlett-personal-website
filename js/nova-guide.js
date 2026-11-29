@@ -626,9 +626,11 @@ export class NovaGuide {
     if (!g || v.kind !== 'mem') return;
     if (v.state !== 'show') this.patchView({ state: 'show', got: 0 });
     const on = this.reduced ? 700 : 560, gap = this.reduced ? 320 : 260, lead = 650;
-    const total = lead + v.seq.length * (on + gap);
-    if (this.nova.act && this.nova.act !== 'walk') this.nova.cancel();
-    this.nova.observe(total);
+    const total = lead + v.seq.length * (on + gap), t0 = performance.now();
+    // she watches closely for the whole show; if she is still walking back from a game, she starts once she arrives
+    const watch = () => { if (this.game === g) this.nova.observe(Math.max(400, total - (performance.now() - t0))); };
+    if (this.nova.act === 'walk') { const wait = () => (this.nova.act === 'walk' ? this.later(wait, 120) : watch()); wait(); }
+    else { if (this.nova.act) this.nova.cancel(); watch(); }
     v.seq.forEach((k, i) => this.later(() => this.lightStar(k, on, 'lit'), lead + i * (on + gap)));
     this.later(() => { if (this.game === g) { this.patchView({ state: 'input' }); this.focusNext(); } }, total);
   }
