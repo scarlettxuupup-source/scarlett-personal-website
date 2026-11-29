@@ -1,0 +1,23 @@
+# Raw footage, project files and source material stay on this computer.
+# The site uses web versions of what it needs, kept in assets/.
+素材/
+
+# Local tools and machine settings
+.claude/
+.DS_Store
+node_modules/
+
+# Encoder leftovers
+*.tmp.mp4
+*.x264log*
+*.log
+
+# Images made earlier that no page uses
+assets/img/work/tnh-baroque.jpg
+assets/img/work/ai/claude-2.jpg
+assets/img/work/ai/claude-6.jpg
+assets/img/work/ai/thumbs/claude-2.jpg
+assets/img/work/ai/thumbs/claude-6.jpg
+
+# Stray temp copies some tools leave next to a file
+*.sb-*

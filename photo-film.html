@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Photo &amp; Film — Scarlett Xu</title>
+  <meta name="theme-color" content="#070B16">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="sub-page">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div id="gold" aria-hidden="true"></div>
+
+  <header class="site-head" id="siteHead"></header>
+  <div class="menu" id="menu" aria-hidden="true"></div>
+
+  <main class="pf-page">
+    <header class="pf-top">
+      <h1 class="pf-title rv">Photo &amp; Film</h1>
+      <p class="pf-intro fade">Not my profession, a habit I keep. I take pictures on the road, and I join film sets when friends need a crew.</p>
+    </header>
+
+    <section class="pf-sec" aria-labelledby="filmTitle">
+      <h2 class="pf-h fade" id="filmTitle">Film</h2>
+      <div class="own" id="films"></div>
+    </section>
+
+    <section class="pf-sec" aria-labelledby="photoTitle">
+      <div class="pf-row fade"><h2 class="pf-h" id="photoTitle">Photography</h2><a class="more" href="photos.html"><span class="roll">See all</span> <span aria-hidden="true">→</span></a></div>
+      <h3 class="pf-sub label fade">Personal</h3>
+      <div class="mq fade" id="mqA" aria-label="Photographs"></div>
+      <div class="mq fade" id="mqB"></div>
+    </section>
+  </main>
+
+  <footer class="foot sub-foot"><span>© 2026 Scarlett Xu</span><a class="inv" href="index.html#contact">Say hello</a></footer>
+
+  <div class="nova" id="nova" tabindex="0" role="button" aria-label="Nova, Scarlett’s AI pet. Press to say hi, or drag Nova around."></div>
+
+  <script type="module" src="js/photofilm.js"></script>
+</body>
+</html>
