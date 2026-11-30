@@ -36,6 +36,45 @@ c.media = c.media || [];
 const last = c.sections.length - 1;
 const slotA = Math.min(1, last), slotB = Math.min(3, last);
 
+// modules (used by TEDxXuhui Youth): talks with their videos, and sections of photos.
+// Images live in assets/img/work/<project id>/, with smaller copies in thumbs/; any photo or poster opens full size.
+const base = `assets/img/work/${p.id}/`;
+const yt = (id) => `https://www.youtube.com/watch?v=${id}`;
+const moduleHTML = (m, mi) => {
+  const head = `<div class="c-mod-head fade"><h2 class="label">${esc(m.label)}</h2>${m.text ? `<p class="c-mod-text">${fill(m.text)}</p>` : ''}</div>`;
+  // each talk: the video first (its real thumbnail; it plays here on click), then the title, the speaker, one line about them
+  if (m.kind === 'talks') return `
+    <section class="c-mod c-talks">${head}
+      <ol class="c-talk-list">${m.talks.map((t, k) => `
+        <li class="c-talk fade">
+          <div class="c-talk-video" data-m="${mi}" data-k="${k}">
+            <button class="c-talk-play" aria-label="${esc(`Play the talk: ${t.title}, ${t.name}`)}">
+              <img src="https://i.ytimg.com/vi/${t.id}/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${t.id}/hqdefault.jpg'">
+              <span class="c-talk-btn" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="c-talk-body">
+            <div class="c-talk-text">
+              <h3 class="c-talk-title">${esc(t.title)}</h3>
+              <p class="c-talk-zh" lang="zh">${esc(t.zhTitle)}</p>
+              <p class="c-talk-name">${esc(t.name)} <span lang="zh">${esc(t.zh)}</span></p>
+              <p class="c-talk-bio">${esc(t.bio)}</p>
+              <p class="c-talk-links"><a href="${yt(t.id)}" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a><button class="c-talk-poster-link" data-m="${mi}" data-k="${k}">View Speaker Poster</button></p>
+            </div>
+            <button class="c-talk-poster" data-m="${mi}" data-k="${k}" aria-label="${esc(`View speaker poster: ${t.name}`)}"><img src="${base}thumbs/poster-${t.poster}.jpg" alt="" width="519" height="720" loading="lazy"></button>
+          </div>
+        </li>`).join('')}
+      </ol>
+    </section>`;
+  if (m.kind === 'photos') return `
+    <section class="c-mod c-photos">${head}
+      <div class="c-pgrid ${m.layout || 'pairs'}">${m.photos.map(([n, w, h, alt], k) => `
+        <figure class="fade" style="--a:${(w / h).toFixed(4)}"><button class="c-pbtn" data-m="${mi}" data-k="${k}" aria-label="${esc(`Open photo: ${alt}`)}"><img src="${base}${m.layout === 'stack' || (m.layout === 'lead' && k === 0) ? '' : 'thumbs/'}${n}.jpg" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy"></button>${m.captions ? `<figcaption>${fill(alt)}</figcaption>` : ''}</figure>`).join('')}
+      </div>
+    </section>`;
+  return '';
+};
+
 const mediaHTML = (m) => {
   if (m.type === 'image') return `<figure class="c-fig fade"><img src="${m.src}" alt="${esc(m.caption || '')}" loading="lazy"><figcaption>${fill(m.caption || '')}</figcaption></figure>`;
   if (m.type === 'video') return `<figure class="c-fig fade"><div class="c-embed"><iframe src="${m.src}" title="${esc(m.caption || 'Video')}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><figcaption>${fill(m.caption || '')}</figcaption></figure>`;
@@ -63,13 +102,17 @@ document.getElementById('case').innerHTML = `
   </section>
   <div class="c-cover"><div class="p-media" id="cover"><img alt="${esc(p.title)}" ${p.img ? `src="${p.img}"` : ''}>${p.img ? '' : '<span class="ph-tag">Placeholder image</span>'}${c.video ? '<button class="c-play" id="coverPlay"><span class="play">Play the film</span></button>' : ''}</div></div>
   <section class="c-body">
-    ${c.sections.map(([h, t], k) => `
+    ${c.sections.map((x, k) => { const sc = Array.isArray(x) ? { h: x[0], p: [x[1]] } : x; return `
       <div class="c-sec fade">
-        <h2 class="label">${esc(h)}</h2>
-        <p ${k === 0 ? 'class="c-lead"' : ''}>${fill(t)}</p>
+        <h2 class="label">${esc(sc.h)}</h2>
+        <div class="c-sec-body">
+          ${sc.p.map((t, j) => `<p ${k === 0 && j === 0 ? 'class="c-lead"' : ''}>${fill(t)}</p>`).join('')}
+          ${sc.list ? `<div class="c-sec-list"><h3>${esc(sc.list.label)}</h3><ul>${sc.list.items.map((t) => `<li>${fill(t)}</li>`).join('')}</ul></div>` : ''}
+          ${sc.link ? `<a class="c-official" href="${esc(sc.link[1])}" target="_blank" rel="noopener">${esc(sc.link[0])} <span aria-hidden="true">↗</span></a>` : ''}
+        </div>
       </div>
       ${k === slotA && c.media[0] ? mediaHTML(c.media[0]) : ''}
-      ${k === slotB ? c.media.slice(1).map(mediaHTML).join('') : ''}`).join('')}
+      ${k === slotB ? c.media.slice(1).map(mediaHTML).join('') : ''}`; }).join('')}
   </section>
   ${c.blocks ? `<section class="c-blocks">${c.blocks.map((b, bi) => `
     <article class="c-block">
@@ -87,6 +130,8 @@ document.getElementById('case').innerHTML = `
       ${b.team ? `<p class="c-block-team fade"><span class="label">Team</span> ${esc(b.team)}</p>` : ''}
     </article>`).join('')}</section>` : ''}
   ${c.brief ? `<section class="c-brief">${c.brief.map(([h, t]) => `<div class="fade"><h2 class="label">${esc(h)}</h2><p>${fill(t)}</p></div>`).join('')}</section>` : ''}
+  ${c.modules ? c.modules.map(moduleHTML).join('') : ''}
+  ${c.credits ? `<p class="c-credits fade">${fill(c.credits)}</p>` : ''}
   ${c.slides ? `<section class="c-slides">${c.slides.map(([src, cap]) => `<figure class="fade"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</section>` : ''}
   <a class="c-next" href="case.html?p=${next.id}">
     <span class="label">Next</span>
@@ -132,6 +177,26 @@ if (c.blocks) {
   let lastW = 0;
   new ResizeObserver(() => { const w = document.querySelector('.c-jrows')?.clientWidth || 0; if (Math.abs(w - lastW) > 4) { lastW = w; layout(); } }).observe(document.querySelector('.c-blocks'));
 }
+
+// talks: a click swaps the thumbnail for the YouTube player (one playing at a time; nothing loads before a click)
+let playing = null;
+const stopTalk = () => { if (playing) { playing.el.innerHTML = playing.html; playing.el.classList.remove('on'); playing = null; } };
+document.querySelectorAll('.c-talk-video').forEach((el) => el.addEventListener('click', (e) => {
+  if (!e.target.closest('.c-talk-play')) return;
+  const t = c.modules[+el.dataset.m].talks[+el.dataset.k];
+  stopTalk();
+  playing = { el, html: el.innerHTML };
+  el.classList.add('on');
+  el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${t.id}?autoplay=1&rel=0" title="${esc(`${t.title} | ${t.name} | TEDxXuhui Youth`)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+}));
+// posters (from a talk) and photos open full size, a section at a time
+document.querySelectorAll('.c-talk-poster, .c-talk-poster-link, .c-pbtn').forEach((b) => b.addEventListener('click', () => {
+  const m = c.modules[+b.dataset.m];
+  const list = m.kind === 'talks'
+    ? m.talks.map((t) => ({ src: `${base}poster-${t.poster}.jpg`, title: `${t.name} · ${t.zh}` }))
+    : m.photos.map(([n, , , alt]) => ({ src: `${base}${n}.jpg`, title: alt }));
+  openPhotos(list, +b.dataset.k);
+}));
 
 // the film plays right where its cover gathered
 const playBtn = document.getElementById('coverPlay');

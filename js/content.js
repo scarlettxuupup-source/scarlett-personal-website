@@ -95,10 +95,93 @@ export const PROJECTS = [
   },
   {
     id: 'tedx', name: 'TEDxXuhui Youth', line: 'Event Programming',
-    title: 'TEDxXuhui Youth: Time Machine', sub: 'Shanghai',
+    title: 'TEDxXuhui Youth', sub: 'TIME CAPSULE · 时光机',
     role: 'Co-organizer', year: 'Aug 2025',
     facts: [['Work', 'Brought the organizers together, set the theme, curated the program']],
-    img: null, tile: 'assets/img/work/tedx.jpg', // the team and guests
+    // tile: the home page cover (IMG_4504, unchanged). img: the case page's opening visual, the conference's official key visual.
+    img: 'assets/img/work/tedx/kv.jpg', tile: 'assets/img/work/tedx.jpg',
+    // Material: 素材/03 TEDxXuhui Youth. Copy and video links: Scarlett's final versions. The official TED page lists her
+    // as Co-organizer. Talks are in the order of the day's final rundown (the rundown itself is not shown).
+    case: {
+      meta: [
+        ['Role', 'Co-organizer'],
+        ['When', 'August 8, 2025'],
+        ['Where', 'Shanghai, China'],
+        ['My Part', 'Curatorial Direction, Program Curation, Event Production & Volunteer Management'],
+      ],
+      sections: [
+        {
+          h: 'Overview',
+          p: [
+            'Time Capsule was an independently organized TEDx Youth conference held in Shanghai on August 8, 2025. Bringing together nine speakers across generations and disciplines, the event explored childhood curiosity, personal growth, scientific discovery, creativity, resilience, and the possibilities of the future.',
+            'Beyond the main stage, the conference introduced its inaugural evening Idea Café, creating an additional space for conversations and the exchange of ideas.',
+          ],
+          link: ['View Official Event on TED.com', 'https://www.ted.com/tedx/events/56576'],
+        },
+        {
+          h: 'My Role',
+          p: [
+            'As Co-organizer, I oversaw the conference’s overall planning and production, coordinated across teams, and led volunteer management.',
+            'My central curatorial contribution was shaping the overarching Time Capsule narrative and determining the final speaker sequence, connecting nine distinct talks into a cohesive experience for the audience.',
+          ],
+          list: { label: 'Key Responsibilities', items: ['Curatorial Direction & Narrative Development', 'Program Sequencing', 'Cross-team Coordination & Event Production', 'Volunteer Recruitment & Management'] },
+        },
+      ],
+      modules: [
+        {
+          kind: 'talks', label: 'Speakers & Talks', text: 'Nine perspectives across generations, connected through a single curatorial narrative.',
+          // speaking order (final rundown). Each: YouTube video id (TEDx Talks), talk title, original title, English name,
+          // Chinese name, one-line bio, poster (assets/img/work/tedx/poster-*.jpg, from 海报成品 2)
+          talks: [
+            { id: 'v9BwGBM-wjs', title: 'A Book for Every Star: The Spirit of Exploration', zhTitle: '给每颗星星都写一本书：少年情怀，探索不息',
+              name: 'Liang Pan', zh: '潘亮', bio: 'An award-winning children’s author who combines science and imagination to inspire young readers.', poster: 'pan-liang' },
+            { id: 'ClaeCohqEqc', title: 'Making the Impossible Possible: My Journey Into the Future with AI', zhTitle: '让不可能成为可能——我与AI共赴未来',
+              name: 'Jinlai Huang (Puman)', zh: '扑满（黄今来）', bio: 'A young AI creator and student who uses artificial intelligence to explore, create, and document his childhood.', poster: 'huang-jinlai' },
+            { id: '4jVAneQdgmY', title: 'The Power of Regret: A Journey Toward Acceptance and Growth', zhTitle: '后悔的力量——一个青年的接纳与成长',
+              name: 'Zimeng Lu', zh: '鲁子萌', bio: 'A youth speaker who explores how setbacks and regret can become opportunities for personal growth.', poster: 'lu-zimeng' },
+            { id: 'NqCWYk08rsk', title: 'Helping Young People Say No to Crime', zhTitle: '少年，请和刑事犯做say no',
+              name: 'Jianbao Sun', zh: '孙建保', bio: 'A criminal lawyer and former judge who advocates for legal awareness and responsible decision-making among young people.', poster: 'sun-jianbao' },
+            { id: '1E9zkYLdkeI', title: 'Behind the Young Scientist Award: The Power of Persistence', zhTitle: '青年科学家奖背后的故事——在波谷中蓄力的“笨功夫”',
+              name: 'Yueqi Qiu', zh: '邱月淇', bio: 'An award-winning doctoral researcher at Shanghai Jiao Tong University developing portable MRI technology for stroke imaging.', poster: 'qiu-yueqi' },
+            { id: 'A8OyLhPpHqs', title: 'A Little Sprout’s Wish: Why I Create Educational Content for Children', zhTitle: '一颗小萌芽的愿望——我为什么做儿童科普',
+              name: 'Yao Zhang', zh: '张耀', bio: 'An animation director and creator of Mengya Bear, a popular animated character whose franchise has attracted over 35 million followers.', poster: 'zhang-yao' },
+            { id: 'JaRptD0lVEM', title: 'Planting Light in the Cracks: My Journey Through 77 Life Experiences', zhTitle: '在裂缝中种下光——我的77次人生盲盒之旅',
+              name: 'Qingliang Hang', zh: '杭庆良（清风77）', bio: 'A former financial IT product director and cancer survivor who embarked on a journey of 77 new life experiences.', poster: 'hang-qingliang' },
+            { id: 't2SmePd6W1w', title: 'A Young Woman and Her Hundred Grandparents', zhTitle: '00后女孩和她的一百位爷爷奶奶',
+              name: 'Qianqian Dai', zh: '代倩倩', bio: 'A community social worker who uses technology and AI to strengthen elderly care and human connection.', poster: 'dai-qianqian' },
+            { id: 'odl51ziV6tQ', title: 'A Young Heart Never Grows Old', zhTitle: '心不老，人就不老',
+              name: 'Chaoyao Wang', zh: '王朝尧', bio: 'An 89-year-old retired educator who inspires younger generations through lifelong curiosity, learning, and an active lifestyle.', poster: 'wang-chaoyao' },
+          ],
+        },
+        {
+          // 青年大会日场: the audience and the stage, large
+          kind: 'photos', label: 'The Conference', layout: 'stack',
+          photos: [
+            ['day-audience', 2000, 1334, 'Speakers, audience and team at the conference'],
+            ['day-speakers', 2000, 1334, 'The speakers on stage'],
+          ],
+        },
+        {
+          // Idea Cafe: its own section, the evening after the conference
+          kind: 'photos', label: 'Idea Café — After Dark', layout: 'stack',
+          text: 'For the first time, TEDxXuhui Youth introduced an evening Idea Café alongside its daytime conference. The session extended the experience beyond the main stage, creating space for conversations, shared perspectives, and community connections.',
+          photos: [['idea-cafe', 2000, 1334, 'Idea Café, the evening session']],
+        },
+        {
+          // BTS, with the team photo from 青年大会日场 first
+          kind: 'photos', label: 'Behind the Scenes', layout: 'lead', captions: true, // a small line under each photo
+          text: 'Time Capsule was brought to life through the collective efforts of our organizing team, speakers, creative collaborators, and volunteers.',
+          photos: [
+            ['day-team', 2000, 1334, 'The full organizing team and volunteers on stage at the end of the conference day'],
+            ['bts-core-team', 2000, 1334, 'The core organizing team behind Time Capsule'],
+            ['bts-certificates', 2000, 1334, 'Presenting certificates to the speakers at the close of the conference'],
+            ['bts-on-site', 1767, 1178, 'On site at the venue during the conference'],
+            ['bts-with-mengjia', 2000, 1334, 'With Mengjia Ma, organizer of TEDxXuhui Youth'],
+          ],
+        },
+      ],
+      credits: 'Key visual and speaker posters by the TEDxXuhui Youth design team. Event photography by the TEDxXuhui Youth team.',
+    },
   },
   {
     // two classes, one method: the campaign is written and storyboarded with AI, then every frame is made with AI tools
@@ -164,9 +247,9 @@ export const PROJECTS = [
 // thumbs/ holds small copies for the scrolling rows and the archive grid.
 // when + place come from each photo's capture date and the folder it was in.
 export const PHOTOS = [
-  { src: 'assets/img/photos/leonids-2.jpg', w: 2000, h: 1333, when: 'November 2026', place: '[Place]' },
-  { src: 'assets/img/photos/leonids-1.jpg', w: 2000, h: 1333, when: 'November 2026', place: '[Place]' },
-  { src: 'assets/img/photos/leonids-timelapse.jpg', w: 1600, h: 1066, when: 'November 2026', place: '[Place]', video: 'assets/video/leonids-timelapse.mp4', note: 'Time-lapse' },
+  { src: 'assets/img/photos/leonids-2.jpg', w: 2000, h: 1333, when: 'November 2026', place: 'Leonid Meteor Shower 2026' },
+  { src: 'assets/img/photos/leonids-1.jpg', w: 2000, h: 1333, when: 'November 2026', place: 'Leonid Meteor Shower 2026' },
+  { src: 'assets/img/photos/leonids-timelapse.jpg', w: 1600, h: 1066, when: 'November 2026', place: 'Leonid Meteor Shower 2026', video: 'assets/video/leonids-timelapse.mp4', note: 'Time-lapse' },
   { src: 'assets/img/photos/overlook-1.jpg', w: 2000, h: 1333, when: 'October 2026', place: 'Overlook Mountain, New York' },
   { src: 'assets/img/photos/overlook-2.jpg', w: 1333, h: 2000, when: 'October 2026', place: 'Overlook Mountain, New York' },
   { src: 'assets/img/photos/overlook-3.jpg', w: 2000, h: 1333, when: 'October 2026', place: 'Overlook Mountain, New York' },
@@ -292,6 +375,37 @@ export const GUIDE = {
     { id: 'meet', label: 'Meet Nova' },
     { id: 'fun', label: 'Just for fun' },
   ],
+  // the white star: the prize for catching all of the stars in Catch a star ({goal} and {n} come from CATCH in nova-guide.js)
+  fetch: {
+    prize: 'Catch {goal} to win. Catch all {n} for a little surprise.',
+    perfect: 'Perfect catch.',
+    gift: 'All {n}? Fine. You can keep this one. (￣︶￣)',
+    play: 'Let’s play fetch',
+    later: 'Maybe later',
+    menu: 'Play fetch',
+    rest: 'Let the star rest',
+    restLine: 'I’ll keep an eye on it. (｡•ᴗ•｡)',
+    go: 'Go on. Toss it.',
+    hint: 'Drag the star and let go.',
+    tapHint: 'Tap a clear spot to toss.',
+    keyHint: 'Arrow keys to aim, Enter to toss.',
+    first: 'You throw. I’ll handle the impressive part. ( •̀ᴗ•́ )و',
+    again: 'Again? You’re enjoying this a little too much. (¬_¬)',
+    mine: 'Mine. …Fine, yours. (￣^￣)',
+    label: 'White star. Drag to toss it for Nova, or press Enter to aim.',
+  },
+  // a one-time bubble for visitors who haven't opened Nova yet: one of the three lines at random, once per round,
+  // or the drag line if they have been dragging her around
+  invite: {
+    lines: [
+      'Need a shortcut through Scarlett’s work? I know a few. (｡•ᴗ•｡)',
+      'Her work, or a tiny game? I can help with either. (｡•̀ᴗ-)✧',
+      'I know this place pretty well. Want a little tour? (￣︶￣)',
+    ],
+    drag: 'I can talk, too. Want to see? (｡•̀ᴗ-)✧',
+    work: 'Show me her work',
+    play: 'Let’s play',
+  },
   // Work answers stay plain and exact: real projects only, nothing beyond what the case pages say.
   explore: {
     intro: 'Pick a question. I’ll point you to the work.',
@@ -355,17 +469,25 @@ export const GUIDE = {
       { id: 'dance', q: 'Do a little dance.' },
       { id: 'sing', q: 'Sing me something.' },
       { id: 'photo', q: 'Guess my favorite photo.' },
-      { id: 'mem', q: 'Remember the stars.' },          // appears after 2 minutes on the site
+      { id: 'mem', q: 'Remember the stars.' },
     ],
     again: 'Play again',
     other: 'Something else',
     stop: 'Stop',
     dance: 'Of course. Please direct all choreography complaints to Scarlett. (￣▽￣)',
     sing: 'A tiny concert. I expect a very tiny standing ovation. ( •̀ᴗ•́ )✧',
-    starAsk: 'There. Click it before it gets away.',
-    starCount: ['One.', 'Two. One more.'],
-    starDone: 'Three stars. Excellent collecting. ( •̀ᴗ•́ )و',
-    starMissed: 'It got away. They do that.',
+    start: 'Start',
+    // Catch a star: the visitor moves Nova to catch falling stars ({n} = how many, from CATCH in nova-guide.js)
+    starIntro: 'Help me catch a few falling stars.',
+    starRules: 'Move Nova to catch the stars. {n} are coming, and the better you catch, the faster they fall.',
+    starLevel: 'Three in a row. Level {n}. ( •̀ᴗ•́ )و',
+    starStreak: 'Three in a row. Keep going. ( •̀ᴗ•́ )و',
+    starWin: 'Okay, impressive. I’m keeping these. (￣︶￣)',
+    starLose: 'A few escaped. I’m blaming the sky. (・・;)',
+    newBest: 'New best!',
+    paused: 'Paused',
+    resume: 'Resume',
+    fieldLabel: 'Night sky. Drag Nova left or right, or use the arrow keys, to catch the falling stars.',
     photoAsk: 'Which one do you think I like best?',
     photoFirst: 'This one. Look at that light. (｡•ᴗ•｡)',
     photoSecond: 'Actually… this one. (￣︶￣)',
@@ -373,16 +495,53 @@ export const GUIDE = {
     seePhotos: 'See her photography',
     loyalQ: 'You’re very loyal.',
     loyal: 'It’s in the job description. ( •̀ᴗ•́ )و',
-    photoMore: ['Still my favorite. Until the next one.', 'This one has good light too.', 'I could do this all day.', 'Every one of them, honestly.'],
-    another: 'Another one',
-    memAsk: 'Watch closely. Then show me the order.',
+    // after the third time: a real game. Three photos, one answer picked before you click, a point if you guess it.
+    points: 'Play for points',
+    pointsStart: 'All right. This time I’ll pick just one. (￣︶￣)',
+    pickAsk: 'I’ve picked one. Your move. (｡•̀ᴗ-)✧',
+    right: [
+      'You got it. I’ll allow a little celebration. (￣︶￣)',
+      'Correct. Don’t look so pleased with yourself. (¬‿¬)',
+      'Okay, that was a good guess. ( •̀ᴗ•́ )و',
+    ],
+    wrong: [
+      'Not that one. My excellent taste remains a mystery. (￣︶￣)',
+      'Nope. I was looking at this one. (｡•ᴗ•｡)',
+      'A respectable guess. Still wrong. (¬‿¬)',
+    ],
+    next: 'Next round',
+    novaPick: 'Nova’s pick',
+    yourGuess: 'Your guess',
+    // ten rounds make a set; then she is off duty until she gets a treat she likes (matcha, like Scarlett; never chicken)
+    offDuty: 'Ten rounds. I’m off duty. (￣^￣)',
+    stillOff: ['Still off duty. (¬_¬)', 'My answer has not become more yes. (￣^￣)'],
+    treat: 'Offer a treat',
+    rest: 'Let Nova rest',
+    exploreWork: 'Explore Scarlett’s work',
+    restOk: 'Thank you. I take my breaks very seriously.',
+    treatAsk: '…What did you bring? (¬_¬)',
+    treatHint: 'Drag a treat to Nova—or tap one.',
+    treats: { drumstick: 'Chicken drumstick', matcha: 'Matcha latte' },
+    chicken: 'Chicken? Because I’m a fox? (¬_¬)',
+    matcha: ['Scarlett got me into matcha. I have excellent taste now. (￣︶￣)', 'Fine. We can play again.'],
+    deal: 'Deal. Let’s play.',
+    // Remember the stars: three rounds, one order that grows by a star each round; winning all three earns a little star
+    memIntro: 'Three rounds. One little star to earn.',
+    memHow: 'Watch the stars, then repeat the order.',
+    memWatch: 'Watch closely.',
     memTurn: 'Your turn.',
-    memWin: 'You remembered that? I was still rehearsing. (⊙ω⊙)',
-    memMiss: 'I saw nothing. Shall we try again? (｡•̀ᴗ-)✧',
-    memTry: 'Try again',
+    memPass: ['One down. Let’s add another. (｡•̀ᴗ-)✧', 'Two down. Last round—don’t get distracted. (￣︶￣)'],
+    memNext: ['Next round →', 'Final round →'],
+    memMiss: 'I saw nothing. Try that round again. (｡•̀ᴗ-)✧',
+    memTry: 'Try this round again',
     memShow: 'Show me again',
-    memNext: 'Next round',
     memExit: 'Keep exploring',
+    memAll: ['All three. Fine, your memory wins. (￣^￣)', 'You’ve earned a little star.'],
+    memChoose: 'Choose your star',
+    starColors: { gold: 'Gold', moon: 'Moonlight blue' },
+    memDuty: 'There. You’re officially on star duty. (｡•ᴗ•｡)',
+    memNew: 'Play a new game',
+    memChange: 'Change star color',
   },
   // real photographs from her Personal set, by file name; Nova's favorites, not Scarlett's own ranking
   photos: ['bigsur-1', 'sedona-1', 'antelope-1', '17mile-1', 'deathvalley-1', 'overlook-4'],
@@ -397,8 +556,10 @@ export const SECRET = {
   no: 'Maybe later.',
   again: 'That secret you mentioned…',
   later: 'It’ll keep.',
-  reveal: ['Scarlett practices martial arts.', 'Bet you didn’t see that coming. (￣︶￣)'],
-  watch: 'Watch her in action →',
+  reveal: ['Did you know? Scarlett does martial arts.', 'I even have footage from when she was little. (¬‿¬)'],
+  watch: 'Watch little Scarlett →',
+  // Nova, in a small bubble over the video once it opens: a tease first, then she's proud of her anyway
+  tease: ['Psst. That’s little Scarlett. Look closely—she’d just been crying. (¬‿¬)', 'Finished the whole routine anyway. ( •̀ᴗ•́ )و'],
   photos: [
     // [full size, panel size, width, height, description]  (source: 素材/武术照片视频/560A1737.JPG, 560A1747.JPG, 560A1757.JPG, P1147705.JPG)
     ['assets/img/secret/martial-1.jpg', 'assets/img/secret/martial-1-sm.jpg', 2000, 1123, 'Scarlett on stage in a low stance with a sword'],
@@ -406,6 +567,7 @@ export const SECRET = {
     ['assets/img/secret/martial-3.jpg', 'assets/img/secret/martial-3-sm.jpg', 1123, 2000, 'Scarlett on stage, balancing on one leg with a sword'],
     ['assets/img/secret/martial-4.jpg', 'assets/img/secret/martial-4-sm.jpg', 2000, 1333, 'Two performers with swords in two spotlights'],
   ],
-  // her stage performance, trimmed from 素材/武术照片视频/Kung FU FU.mp4 (1:53–5:11) and compressed for the web
-  video: { file: 'assets/video/martial-arts.mp4', poster: 'assets/img/secret/martial-1.jpg', title: 'Martial arts', role: 'On stage', when: 'February 2025' },
+  // little Scarlett's routine, from 素材/武术照片视频/徐泽辰-武术.MOV (2014): 720p for the web, location data removed.
+  // Her stage performances as an adult stay out of the video on purpose.
+  video: { file: 'assets/video/martial-arts.mp4', poster: 'assets/img/secret/martial-kid.jpg', title: 'Little Scarlett', role: 'Martial arts', when: '2014' },
 };

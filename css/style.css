@@ -466,6 +466,18 @@ html.lb-lock { overflow: hidden; }
 .lb[data-kind="photo"] .lb-stage img { max-width: 100%; max-height: calc(100vh - 170px); width: auto; height: auto; border-radius: 4px; }
 .lb-cap { display: flex; justify-content: space-between; gap: 20px; margin-top: 14px; color: var(--ivory-2); font-size: 15px; }
 .lb-cap .lb-t { color: var(--ivory); font-size: 17px; }
+/* Nova's bubble over the secret's video: top left, in line with the Close button, never on the video */
+.lb-nova {
+  position: absolute; top: 12px; left: calc(var(--gutter) + max(0px, (100% - 2 * var(--gutter) - 1200px) / 2)); z-index: 2;
+  display: flex; align-items: center; gap: 10px; max-width: min(520px, calc(100% - 2 * var(--gutter) - 110px));
+  padding: 7px 14px 7px 8px; border-radius: 16px; background: #0B1122; border: 1px solid rgba(117, 158, 196, .25);
+  opacity: 0; transform: translateY(-4px); transition: opacity .25s var(--ease), transform .3s var(--ease); pointer-events: none;
+}
+.lb-nova.show { opacity: 1; transform: none; }
+.lb-nova p { font-size: 14.5px; line-height: 1.4; color: var(--ivory); }
+/* her face: the first frame of her sprite sheet, small */
+.lb-nova-face { flex: none; width: 36px; height: 39px; background: url("../assets/img/nova/nova.webp") 0 0 / 288px 429px no-repeat; }
+@media (prefers-reduced-motion: reduce) { .lb-nova { transition: none; transform: none; } }
 .lb-btn { position: absolute; padding: 9px 18px; font-size: 16px; }
 .lb-close { top: 16px; right: var(--gutter); }
 .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); display: none; }
@@ -606,6 +618,68 @@ button.cr:hover .cr-go, button.cr:focus-visible .cr-go { opacity: 1; }
 .c-slides { max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 4vh; display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 28px; }
 .c-slides img { width: 100%; border-radius: 4px; }
 .c-slides figcaption { margin-top: 10px; font-size: 15px; color: var(--ivory-2); }
+
+/* sections with more than one paragraph, a list, and a clear outside link (TEDxXuhui Youth) */
+.c-sec-body > * + * { margin-top: 18px; }
+.c-sec-list h3 { font-size: 15px; font-weight: 500; letter-spacing: .02em; color: var(--ivory); }
+.c-sec-list ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.c-sec-list li { position: relative; padding-left: 18px; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; color: var(--ivory); }
+.c-sec-list li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--moon); }
+.c-official {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 26px !important; padding: 13px 22px; border-radius: 999px;
+  border: 1px solid rgba(117, 158, 196, .55); background: rgba(117, 158, 196, .1); color: var(--ivory); font-size: 17px; font-weight: 500;
+  transition: background-color .25s var(--ease), border-color .25s var(--ease);
+}
+.c-official:hover, .c-official:focus-visible { background: rgba(117, 158, 196, .22); border-color: var(--moon); outline: none; }
+
+/* case modules: talks with their videos, and sections of photos */
+.c-mod { max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: 6vh var(--gutter) 2vh; }
+.c-mod-head { display: grid; grid-template-columns: 1fr 2.2fr; gap: 40px; padding-top: 40px; border-top: 1px solid var(--line); margin-bottom: 40px; }
+.c-mod-head h2 { padding-top: 6px; }
+.c-mod-text { font-size: clamp(19px, 1.5vw, 22px); line-height: 1.6; max-width: 38em; color: var(--ivory); }
+.c-talk-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 36px; }
+.c-talk-video { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
+.c-talk-play { position: absolute; inset: 0; display: block; width: 100%; }
+.c-talk-play img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), opacity .3s var(--ease); opacity: .92; }
+.c-talk-play:hover img, .c-talk-play:focus-visible img { transform: scale(1.02); opacity: 1; }
+.c-talk-play:focus-visible { outline: 2px solid var(--moon); outline-offset: -2px; }
+.c-talk-btn { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(11, 17, 34, .78); box-shadow: 0 0 0 1px rgba(248, 247, 242, .35); transition: background-color .25s var(--ease), transform .25s var(--ease); }
+.c-talk-btn::after { content: ""; position: absolute; left: 27px; top: 22px; border-style: solid; border-width: 12px 0 12px 20px; border-color: transparent transparent transparent var(--ivory); }
+.c-talk-play:hover .c-talk-btn, .c-talk-play:focus-visible .c-talk-btn { background: rgba(230, 43, 30, .92); transform: scale(1.06); }
+.c-talk-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.c-talk-body { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 20px; margin-top: 20px; align-items: start; }
+.c-talk-title { font-size: clamp(20px, 1.55vw, 24px); font-weight: 500; line-height: 1.3; letter-spacing: -.005em; color: var(--ivory); }
+.c-talk-zh { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--ivory-2); }
+.c-talk-name { margin-top: 12px; font-size: 17px; color: var(--ivory); }
+.c-talk-name span { margin-left: 6px; color: var(--ivory-2); }
+.c-talk-bio { margin-top: 6px; font-size: 16px; line-height: 1.55; color: var(--ivory-2); }
+.c-talk-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 15.5px; }
+.c-talk-links a { color: var(--moon); text-decoration: underline; text-decoration-color: rgba(117, 158, 196, .4); text-underline-offset: 4px; transition: color .25s var(--ease), text-decoration-color .25s var(--ease); }
+.c-talk-links a:hover, .c-talk-links a:focus-visible { color: var(--ivory); text-decoration-color: var(--ivory); outline: none; }
+.c-talk-poster-link { color: var(--ivory-2); text-decoration: underline; text-decoration-color: rgba(248, 247, 242, .3); text-underline-offset: 4px; transition: color .25s var(--ease); }
+.c-talk-poster-link:hover, .c-talk-poster-link:focus-visible { color: var(--ivory); outline: none; }
+.c-talk-poster { display: block; border-radius: 4px; overflow: hidden; opacity: .9; transition: opacity .25s var(--ease); }
+.c-talk-poster img { display: block; width: 64px; height: auto; aspect-ratio: 1082 / 1500; object-fit: cover; }
+.c-talk-poster:hover, .c-talk-poster:focus-visible { opacity: 1; outline: 1px solid var(--moon); outline-offset: 2px; }
+.c-pgrid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.c-pgrid.stack { grid-template-columns: 1fr; gap: 24px; }
+.c-pgrid.lead figure:first-child { grid-column: 1 / -1; }
+.c-pgrid figure { margin: 0; }
+.c-pgrid figcaption { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--ivory-2); }
+.c-pbtn { display: block; width: 100%; border-radius: 6px; overflow: hidden; }
+.c-pbtn img { display: block; width: 100%; height: auto; aspect-ratio: var(--a); object-fit: cover; transition: transform .6s var(--ease); }
+.c-pbtn:hover img, .c-pbtn:focus-visible img { transform: scale(1.012); }
+.c-pbtn:focus-visible { outline: 1px solid var(--moon); outline-offset: 3px; }
+.c-credits { max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 6vh auto 0; padding: 22px var(--gutter) 0; font-size: 14px; color: var(--ivory-2); }
+@media (max-width: 900px) { .c-talk-list { grid-template-columns: 1fr; gap: 56px; } }
+@media (max-width: 760px) {
+  .c-mod-head { grid-template-columns: 1fr; gap: 10px; }
+  .c-pgrid { grid-template-columns: 1fr; gap: 16px; }
+  .c-talk-body { grid-template-columns: minmax(0, 1fr) 52px; gap: 14px; }
+  .c-talk-poster img { width: 52px; }
+  .c-official { font-size: 16px; padding: 12px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .c-talk-play img, .c-pbtn img { transition: none; } }
 @media (max-width: 900px) { .c-brief { grid-template-columns: 1fr 1fr; } .c-slides { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .c-brief { grid-template-columns: 1fr; } }
 
@@ -669,6 +743,11 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 }
 .nova.stripping .nova-sprite { visibility: hidden; }
 .nova.stripping .nova-strip { display: block; }
+/* the end of a strip that eases back into her usual look (the matcha) */
+.nova.strip-out .nova-sprite { visibility: visible; animation: novaIn .24s var(--ease) both; }
+.nova.strip-out .nova-strip { animation: novaOut .24s var(--ease) both; }
+@keyframes novaIn { from { opacity: 0; } }
+@keyframes novaOut { to { opacity: 0; } }
 
 /* ───────── Nova's guide panel ───────── */
 .ng {
@@ -702,6 +781,30 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .ng-photo:hover, .ng-photo:focus-visible { box-shadow: 0 0 0 1px var(--ivory-2); outline: none; }
 .ng-photo.fav { box-shadow: 0 0 0 2px var(--ivory); }
 .ng-photo.dim { opacity: .4; }
+.ng-photo { position: relative; }
+/* Guess my favorite photo, for points: your guess and Nova's pick are both marked once you've guessed */
+.ng-photo.mine { box-shadow: 0 0 0 2px var(--moon); }
+.ng-photo.fav.mine { box-shadow: 0 0 0 2px var(--ivory); }
+.ng-tag { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 999px; background: rgba(11, 17, 34, .86); color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ng-tag.you { color: var(--moon); }
+.ng-msg .ng-score { margin-top: 8px; font-size: 13px; color: var(--ivory-3); font-variant-numeric: tabular-nums; }
+/* treats: two items to drag to Nova (or tap); each image is an 8-frame strip */
+.ng-treats { display: flex; align-items: stretch; gap: 10px; margin-top: 12px; }
+.ng-treats .ng-treat { flex: 0 0 136px; justify-content: flex-end; }
+.ng-treat { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px 8px; border-radius: 14px; background: rgba(248, 247, 242, .05); touch-action: none; cursor: grab; transition: background-color .25s var(--ease); }
+.ng-treat:hover, .ng-treat:focus-visible { background: rgba(248, 247, 242, .1); outline: none; }
+.ng-treat[aria-disabled="true"] { cursor: default; }
+.ng-treat.away .ng-treat-img { opacity: .16; }
+.ng-treat-name { font-size: 13px; color: var(--ivory-2); }
+.ng-treat-img { display: block; background-repeat: no-repeat; background-position: 0 0; animation: ngTreat 1.5s steps(8) infinite; transition: opacity .25s var(--ease); }
+.t-matcha { width: 61px; height: 86px; background-image: url("../assets/img/nova/treat-matcha.webp"); background-size: 488px 86px; --tw: -488px; }
+.t-drumstick { width: 62px; height: 63px; background-image: url("../assets/img/nova/treat-drumstick.webp"); background-size: 496px 63px; --tw: -496px; }
+@keyframes ngTreat { to { background-position: var(--tw) 0; } }
+.ng-msg .ng-hint { margin-top: 8px; font-size: 13px; color: var(--ivory-3); }
+.ng-fly { position: fixed; left: 0; top: 0; z-index: 25; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+.ng-fly .ng-treat-img { transition: transform .2s var(--ease), filter .2s var(--ease); }
+.ng-fly.near .ng-treat-img { transform: scale(1.08); filter: drop-shadow(0 0 8px rgba(117, 158, 196, .75)); }
+.nova.want .nova-sprite, .nova.want .nova-strip { filter: drop-shadow(0 0 10px rgba(117, 158, 196, .55)); }
 /* the choices never shrink: the conversation above gives up space and scrolls instead */
 .ng-choices { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
 .ng-choices[hidden] { display: none; }
@@ -721,18 +824,9 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .ng-spark { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 6px rgba(248, 247, 242, .8); pointer-events: none; opacity: 0; animation: ngSpark .9s ease-out forwards; }
 @keyframes ngSpark { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(-6px, -14px) scale(1); } }
 
-/* the star to catch */
-.ng-star { position: fixed; z-index: 22; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
-.ng-star svg { width: 22px; height: 22px; fill: var(--ivory); filter: drop-shadow(0 0 6px rgba(248, 247, 242, .9)) drop-shadow(0 0 14px rgba(117, 158, 196, .7)); animation: ngTwinkle 1.6s ease-in-out infinite; }
-.ng-star:focus-visible { outline: 1px solid var(--moon); outline-offset: 2px; }
-.ng-star.caught svg { animation: ngCaught .4s ease-out forwards; }
-@keyframes ngTwinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.82); opacity: .75; } }
-@keyframes ngCaught { to { transform: scale(1.8); opacity: 0; } }
-
 @media (prefers-reduced-motion: reduce) {
   .ng, .ng-new { transition: none; animation: none; }
   .ng-spark { display: none; }
-  .ng-star svg { animation: none; }
 }
 
 /* one answer at a time: the old one drifts up and fades as the new one arrives */
@@ -754,8 +848,6 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .ng-h-a { margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--ivory-2); }
 
 /* a small light on "Just for fun" when a new round of Remember the stars is open */
-.ng-dot { display: none; width: 5px; height: 5px; margin-left: 6px; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 6px rgba(248, 247, 242, .9); vertical-align: 2px; }
-.ng-tab.hint .ng-dot { display: inline-block; }
 .ng-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ng-photo[aria-disabled] { cursor: default; }
 
@@ -769,7 +861,91 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .ng-mstar.miss svg { fill: #E3A08C; transform: scale(1.2); }
 .ng-mstar[disabled] { cursor: default; }
 .ng-mstar:focus-visible { outline: 1px solid var(--moon); outline-offset: -6px; }
-.ng-msg p.ng-mem-cap { margin-top: 8px; font-size: 13px; color: var(--ivory-3); }
+/* Remember the stars: round and progress above the sky; a tap shows its place in the order, a wrong one an ×, so nothing relies on color alone */
+.ng-msg p.ng-mem-head { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: 13px; color: var(--ivory-2); font-variant-numeric: tabular-nums; }
+.ng-mem-count { margin-left: auto; color: var(--ivory); }
+.ng-mem[data-state="show"] .ng-mstar svg { fill: rgba(248, 247, 242, .26); }
+.ng-mem[data-state="show"] .ng-mstar.lit svg { fill: var(--ivory); }
+.ng-mstar.lit::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid rgba(248, 247, 242, .7); animation: ngRing .5s ease-out both; }
+@keyframes ngRing { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+.ng-mstar.tap::after { content: attr(data-n); position: absolute; right: 2px; top: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; font-size: 11px; line-height: 16px; background: var(--ivory); color: #0B1122; font-weight: 600; }
+.ng-mx { position: absolute; right: 0; top: -2px; font-size: 16px; line-height: 1; color: #F2B7A6; font-weight: 600; }
+/* the little star you earn: choose a color */
+.ng-colors { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.ng-color { display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 14px; background: rgba(248, 247, 242, .05); font-size: 14px; color: var(--ivory); transition: background-color .25s var(--ease); }
+.ng-color:hover, .ng-color:focus-visible { background: rgba(248, 247, 242, .1); outline: none; }
+.ng-color[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--ivory-2); }
+.ng-swatch { width: 26px; height: 26px; display: grid; place-items: center; }
+.ng-swatch svg, .nova-reward svg { width: 100%; height: 100%; }
+.c-gold svg, .nova-reward[data-color="gold"] svg { fill: #F4CF7A; filter: drop-shadow(0 0 5px rgba(244, 207, 122, .85)); }
+.c-moon svg, .nova-reward[data-color="moon"] svg { fill: #BBD6F2; filter: drop-shadow(0 0 5px rgba(160, 196, 234, .9)); }
+/* beside Nova's left ear: clear of her face and tail; it breathes a little */
+.nova-reward { position: absolute; left: -15px; top: 12px; width: 15px; height: 15px; pointer-events: none; animation: ngBreathe 3.2s ease-in-out infinite; }
+@keyframes ngBreathe { 50% { opacity: .62; transform: scale(.9); } }
+.nova.in-game .nova-reward { display: none; }
+/* the white star (fetch): a 20px star in a 44×44 hit area; under her panel when resting, above her while flying or carried */
+.nova-fetch { position: fixed; left: 0; top: 0; z-index: 19; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.nova-fetch[hidden] { display: none; }
+.nova-fetch.nf-up { z-index: 22; }
+.nova-fetch.nf-away { opacity: 0; pointer-events: none; }
+.nova-fetch.dragging { cursor: grabbing; }
+.nova-fetch[aria-disabled="true"] { cursor: default; }
+.nova-fetch:focus-visible { outline: 1px dashed var(--moon); outline-offset: 2px; }
+.nf-star { display: block; width: 20px; height: 20px; }
+.nf-star svg { display: block; width: 100%; height: 100%; fill: #FBF6E9; filter: drop-shadow(0 0 4px rgba(255, 250, 235, .85)) drop-shadow(0 0 10px rgba(200, 220, 255, .35)); transition: filter .25s var(--ease), transform .25s var(--ease); }
+.nova-fetch.nf-idle .nf-star svg { animation: nfFloat 3.6s ease-in-out infinite; }
+@keyframes nfFloat { 50% { transform: translateY(-3px); } }
+.nova-fetch:hover .nf-star svg, .nova-fetch:focus-visible .nf-star svg, .nova-fetch.dragging .nf-star svg { filter: drop-shadow(0 0 6px rgba(255, 250, 235, 1)) drop-shadow(0 0 14px rgba(200, 220, 255, .55)); }
+.nova-fetch.dragging .nf-star svg { animation: none; transform: scale(1.12); }
+.nova-fetch.aiming::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid rgba(251, 246, 233, .75); animation: nfPulse 1.5s ease-out infinite; }
+@keyframes nfPulse { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.nova-aim { position: fixed; left: 0; top: 0; z-index: 22; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 1.5px dashed rgba(251, 246, 233, .85); pointer-events: none; }
+.nova-aim[hidden] { display: none; }
+/* her short remarks while you play: no buttons, nothing to click */
+.nova-say { position: fixed; left: 0; top: 0; z-index: 21; padding: 9px 13px; border-radius: 14px; background: #0B1122; border: 1px solid rgba(117, 158, 196, .25); box-shadow: 0 18px 50px -24px rgba(0, 0, 0, .85); font-size: 14.5px; line-height: 1.4; color: var(--ivory); pointer-events: none; opacity: 0; transition: opacity .25s var(--ease); }
+.nova-say[hidden] { display: none; }
+.nova-say.show { opacity: 1; }
+.nova-say small { display: block; margin-top: 3px; font-size: 13px; color: var(--ivory-2); }
+
+/* Catch a star: the game takes the conversation area */
+.ng-log.gaming { overflow: hidden; padding: 12px 12px 10px; }
+.ng-game { display: flex; flex-direction: column; gap: 8px; }
+.ng-hud { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--ivory-2); font-variant-numeric: tabular-nums; }
+.ng-hud b { display: inline-block; color: var(--ivory); font-weight: 500; }
+.ng-hud b.bump { animation: ngBump .5s var(--ease); }
+@keyframes ngBump { 40% { transform: scale(1.35); color: #F6D58A; } }
+.ng-hud .met b::after { content: " ✓"; }
+.ng-field {
+  position: relative; overflow: hidden; border-radius: 12px; touch-action: none; cursor: grab; outline: none;
+  border: 1px solid rgba(117, 158, 196, .2);
+  background:
+    radial-gradient(1px 1px at 18% 22%, rgba(248, 247, 242, .35), transparent 60%),
+    radial-gradient(1px 1px at 63% 14%, rgba(248, 247, 242, .25), transparent 60%),
+    radial-gradient(1px 1px at 82% 46%, rgba(248, 247, 242, .3), transparent 60%),
+    radial-gradient(1px 1px at 35% 58%, rgba(248, 247, 242, .2), transparent 60%),
+    radial-gradient(120% 60% at 50% 115%, rgba(117, 158, 196, .2), transparent 70%),
+    linear-gradient(#0D1531, #090F22);
+}
+.ng-field.dragging { cursor: grabbing; }
+.ng-field:focus-visible { box-shadow: inset 0 0 0 1px rgba(117, 158, 196, .9); }
+.ng-fs { position: absolute; left: 0; top: 0; width: 22px; height: 22px; pointer-events: none; will-change: transform; }
+.ng-fs i { display: block; width: 100%; height: 100%; }
+.ng-fs svg { display: block; width: 100%; height: 100%; fill: #F6D58A; filter: drop-shadow(0 0 5px rgba(246, 213, 138, .9)); }
+.ng-fs::before { content: ""; position: absolute; left: 50%; bottom: 62%; width: 2px; height: 24px; margin-left: -1px; background: linear-gradient(to top, rgba(246, 213, 138, .5), rgba(246, 213, 138, 0)); }
+.ng-fs.got::before, .ng-fs.gone::before { display: none; }
+.ng-fs.got i { animation: ngGot .3s ease-out forwards; }
+@keyframes ngGot { 35% { transform: scale(1.7); filter: brightness(1.5); } to { transform: scale(2.1); opacity: 0; } }
+.ng-fs.gone i { animation: ngGone .35s ease-in forwards; }
+@keyframes ngGone { to { opacity: 0; transform: translateY(8px); } }
+.ng-toast { position: absolute; left: 8px; right: 8px; top: 10px; margin: 0; text-align: center; font-size: 14px !important; color: var(--ivory) !important; opacity: 0; transition: opacity .25s var(--ease); pointer-events: none; }
+.ng-toast.on { opacity: 1; }
+.ng-pause { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; background: rgba(8, 12, 26, .76); }
+.ng-pause[hidden] { display: none; }
+.ng-pause p { font-size: 15px; color: var(--ivory); }
+/* Nova while she is in the game: a little smaller, above the panel, steered from the sky (her own drag is off) */
+.nova.in-game { z-index: 23; pointer-events: none; }
+.nova.in-game .nova-sprite { width: 76px; height: 82px; }
+@media (max-width: 640px) { .nova.in-game .nova-sprite { width: 62px; height: 67px; } }
 
 /* the secret: her photos, whole, inside the panel */
 .ng-secret { margin-top: 12px; }
@@ -794,6 +970,15 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .ng-bub.show { opacity: 1; transform: none; }
 .ng-bub p { font-size: 15px; line-height: 1.45; color: var(--ivory); }
 .ng-bub-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+/* the one-time invitation: room on the right for its close button; it can't be clicked while it fades away */
+.ng-invite { padding-right: 42px; }
+.ng-invite:not(.show) { pointer-events: none; }
+.ng-x {
+  position: absolute; top: 7px; right: 7px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 19px; line-height: 1; color: var(--ivory-2);
+  transition: color .25s var(--ease), background-color .25s var(--ease);
+}
+.ng-x:hover, .ng-x:focus-visible { color: var(--ivory); background: rgba(248, 247, 242, .08); }
 
 /* a clear focus ring for everything in the panel and the bubble when moving with the keyboard */
 .ng button:focus-visible, .ng a:focus-visible, .ng-bub button:focus-visible { outline: 1px solid rgba(117, 158, 196, .9); outline-offset: 2px; }
@@ -802,7 +987,18 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 @media (prefers-reduced-motion: reduce) {
   .ng-leave { display: none; }
   .ng-soft, .ng-bub { animation: none; transition: none; }
+  .ng-treat-img, .ng-fly .ng-treat-img { animation: none; transition: none; }
+  .ng-fly.near .ng-treat-img { transform: none; }
   .ng-mstar svg { transition: none; }
+  .ng-mstar.lit::before { animation: none; opacity: 0; }
+  .nova-reward { animation: none; }
+  .nova-fetch.nf-idle .nf-star svg, .nova-fetch.aiming::before { animation: none; }
+  .nova-say { transition: none; }
+  .ng-fs::before { display: none; }
+  .ng-fs.got i { animation: ngGotStill .2s linear forwards; }
+  .ng-fs.gone i { animation: none; opacity: 0; }
+  .ng-toast { transition: none; }
+  .ng-hud b.bump { animation: none; }
   .ng-mstar.lit svg, .ng-mstar.tap svg, .ng-mstar.miss svg { transform: none; }
 }
 
@@ -869,3 +1065,5 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .c-block-team { margin-top: 24px; font-size: 16px; color: var(--ivory-2); }
 .c-block-team .label { margin-right: 12px; }
 @media (max-width: 900px) { .c-points { grid-template-columns: 1fr; gap: 18px; } }
+
+@keyframes ngGotStill { to { opacity: 0; } }

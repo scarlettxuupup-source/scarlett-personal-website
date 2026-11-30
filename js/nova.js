@@ -2,9 +2,9 @@
 // plus extra 8-frame strips (singing, dancing, a confetti cheer, watching closely, whispering), each normalized to her scale:
 // ox/oy shift a strip cell so its feet and body sit exactly where the main sprite's do.
 //
-// Click: opens or closes her guide panel. Hover: she waves. Drag: she runs after the cursor.
+// Click: opens or closes her guide panel. Hover: she waves. Drag: she runs after the cursor. In Catch a star the visitor steers her.
 // Cursor nearby: she looks at it. Left alone: she falls asleep.
-// Scripted moves for the guide (dance, sing, catch a star, watch, whisper, a small oops) run one at a time and can be cancelled.
+// Scripted moves for the guide (dance, sing, watch, whisper, a small oops, sulk, drink) run one at a time and can be cancelled.
 
 const RATIO = 208 / 192;
 const CLIPS = {
@@ -26,6 +26,11 @@ const STRIPS = {
   // watching closely (Remember the stars) and whispering (her secret): from Scarlett's two strips of 8 frames
   observe: { src: 'assets/img/nova/nova-observe.webp', n: 8, ms: 160, loops: 1, cw: 190, ch: 218, ox: -3, oy: -26 },
   whisper: { src: 'assets/img/nova/nova-whisper.webp', n: 8, ms: 170, loops: 1, cw: 182, ch: 228, ox: -3, oy: -36, hold: 500 },
+  // Guess my favorite photo, after ten rounds (from Scarlett's three strips, each 2000×667, 8 frames; one crop box per strip,
+  // scaled so her ear-to-feet height and baseline match the strips above). still: the frame shown when motion is reduced.
+  sulk:   { src: 'assets/img/nova/nova-sulk.webp',   n: 8, ms: 150, loops: 1, cw: 179, ch: 220, ox: -5,  oy: -31, still: 7 }, // off duty: paws tucked, 💢
+  refuse: { src: 'assets/img/nova/nova-refuse.webp', n: 8, ms: 160, loops: 1, cw: 192, ch: 219, ox: -2,  oy: -31, still: 7 }, // the drumstick: a look, a paw, a peek back
+  drink:  { src: 'assets/img/nova/nova-drink.webp',  n: 8, ms: 190, loops: 1, cw: 183, ch: 227, ox: -14, oy: -37, still: 7, hold: 900 }, // the matcha: cup from frame 3
 };
 const LOOK_RADIUS = 340;
 const SLEEP_AFTER = 45000;
@@ -33,11 +38,12 @@ const TOP = 72; // keep clear of the header
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export class Nova {
-  constructor(el, { reduced = false, onToggle = () => {}, onMoved = () => {} } = {}) {
+  constructor(el, { reduced = false, onToggle = () => {}, onMoved = () => {}, onDropped = () => {} } = {}) {
     this.el = el;
     this.reduced = reduced;
     this.onToggle = onToggle;
     this.onMoved = onMoved;
+    this.onDropped = onDropped; // a drag ended and she has settled where she was put
     el.innerHTML = '<div class="nova-sprite"></div><div class="nova-strip" aria-hidden="true"></div>';
     this.sprite = el.querySelector('.nova-sprite');
     this.stripEl = el.querySelector('.nova-strip');
@@ -54,6 +60,7 @@ export class Nova {
     this.dir = -1;             // last horizontal direction while running
     this.pose = null;          // { r, f, until } a held frame (e.g. a sleepy face)
     this.strip = null;         // { cfg, t0 } an extra animation strip in progress
+    this.onTick = null;        // called at the end of every frame, after she has moved (the fetch star rides along with her)
 
     // load the extra strips early, so the first dance or cheer doesn't flash
     for (const c of Object.values(STRIPS)) { const im = new Image(); im.src = c.src; }
@@ -150,6 +157,15 @@ export class Nova {
   // stop whatever is running; if she had wandered off, she walks back to where it started
   dropPath() { const d = this.pathDone; this.pathDone = null; this.path = []; if (d) d(false); }
 
+  // stop whatever she is doing right where she is (no walking back): for when something else needs her now
+  halt() {
+    if (!this.act) return;
+    this.token++;
+    this.dropPath();
+    this.act = null; this.pose = null; this.stopSinging(); this.shot = null; this.path = [];
+    this.keepInside(); this.place(); this.save(); this.onMoved();
+  }
+
   cancel() {
     if (!this.act) return;
     // a walk carries on to where it was going; anything else that wandered off walks back to where it started
@@ -185,15 +201,50 @@ export class Nova {
   }
 
   // total (ms): keep looping the strip for that long instead of its usual number of loops
-  playStrip(name, tok, total) {
+  // onFrame(f): called in the same animation frame that shows frame f (for things that must line up with a frame)
+  // fade: at the end, ease back into her usual look instead of switching in one frame
+  playStrip(name, tok, total, { onFrame, fade = false } = {}) {
     if (tok !== this.token) return Promise.resolve(false);
     const c = STRIPS[name];
     const loops = total ? Math.max(1, Math.ceil(total / (c.n * c.ms))) : c.loops;
     this.fitStrip(c);
-    this.strip = { cfg: c, t0: performance.now(), loops };
+    this.strip = { cfg: c, t0: performance.now(), loops, onFrame, f: -1 };
     this.el.classList.add('stripping');
     const dur = total || (this.reduced ? 1200 : c.n * c.ms * loops + (c.hold || 0));
-    return this.wait(dur, tok).then((ok) => { if (tok === this.token) this.stopSinging(); return ok; });
+    return this.wait(dur, tok).then(async (ok) => {
+      if (ok && fade && !this.reduced) { this.el.classList.add('strip-out'); ok = await this.wait(240, tok); }
+      if (tok === this.token) this.stopSinging();
+      return ok;
+    });
+  }
+
+  // play a strip once and stay on its last frame until something else happens (cancel() ends it)
+  // atEnd: show the last frame straight away (she was already in that pose)
+  holdStrip(name, { onFrame, atEnd = false } = {}) {
+    if (this.act) this.cancel();
+    const tok = this.begin(name); if (!tok) return Promise.resolve(false);
+    const c = STRIPS[name];
+    this.fitStrip(c);
+    this.strip = { cfg: c, t0: performance.now() - (atEnd ? c.n * c.ms : 0), loops: 1, onFrame, f: -1 };
+    this.el.classList.add('stripping');
+    return this.wait(atEnd ? 0 : c.n * c.ms, tok);
+  }
+
+  // she takes the matcha: once through, a moment on the last frame, then back to herself
+  async drink(onFrame) {
+    if (this.act) this.cancel();
+    const tok = this.begin('drink'); if (!tok) return false;
+    const ok = await this.playStrip('drink', tok, 0, { onFrame, fade: true });
+    return this.end(tok, ok);
+  }
+
+  // glance at a point on the page for a moment (a treat being carried over to her)
+  lookAt(px, py) {
+    const cx = this.x + this.w / 2, cy = this.y + this.h * 0.45;
+    const deg = (Math.atan2(px - cx, -(py - cy)) * 180 / Math.PI + 360) % 360;
+    this.peekGaze = Math.round(deg / 22.5) % 16;
+    this.peekUntil = performance.now() + 600;
+    this.wakeUp();
   }
 
   async sing() {
@@ -210,7 +261,7 @@ export class Nova {
 
   stopSinging() {
     this.strip = null;
-    this.el.classList.remove('stripping');
+    this.el.classList.remove('stripping', 'strip-out');
     this.stripEl.style.transform = '';
   }
 
@@ -243,15 +294,37 @@ export class Nova {
     return this.end(tok, ok);
   }
 
-  // run to a point on screen (her feet land there) and hop; she stays there
-  async catchAt(px, py, onCatch) {
-    const tok = this.begin('catch'); if (!tok) return false;
-    const B = this.bounds();
-    const tx = clamp(px - this.w / 2, B.l, B.r), ty = clamp(py - this.h * 0.75, B.t, B.b);
-    const ok = await this.runPath([{ x: tx, y: ty, speed: 700 }], tok);
-    if (ok) { onCatch && onCatch(); await this.clip('jump', tok); }
-    return this.end(tok, ok);
+  // ───────── in the visitor's hands (Catch a star) ─────────
+  // control(true): she leaves whatever she was doing, goes a little smaller and above the guide panel, and from then on
+  // only follows steer(): left and right along a floor set by setFloor(). Her own drag and click are off meanwhile.
+  // control(false) gives her back; where she goes next is up to the guide.
+  control(on) {
+    if (on) {
+      if (this.act) { this.token++; this.act = null; this.pose = null; this.stopSinging(); this.dropPath(); }
+      this.path = []; this.settling = this.dragging = this.pressed = false; this.shot = null; this.asleep = false;
+      this.el.classList.add('in-game');
+      this.measure();
+      this.ctrl = { y: this.y, minX: -Infinity, maxX: Infinity };
+      this.tx = this.x; this.vs = 0; this.hopT = 0;
+      this.wakeUp();
+    } else if (this.ctrl) {
+      this.ctrl = null; this.vs = 0; this.hopT = 0;
+      this.el.classList.remove('in-game');
+      this.measure();
+      this.tx = this.x; this.ty = this.y; this.place();
+    }
   }
+
+  setFloor({ y, minX, maxX }) {
+    if (!this.ctrl) return;
+    Object.assign(this.ctrl, { y, minX, maxX });
+    this.tx = clamp(this.tx, minX, maxX);
+  }
+
+  steer(x) { if (this.ctrl) this.tx = clamp(x, this.ctrl.minX, this.ctrl.maxX); }
+
+  // a small hop when she catches one: looks only, she keeps moving and catching
+  hop() { if (this.ctrl) this.hopT = performance.now(); }
 
   // walk back to a spot (for example where a game started)
   async goTo(x, y) {
@@ -323,6 +396,7 @@ export class Nova {
 
     addEventListener('resize', () => {
       this.measure();
+      if (this.ctrl) return; // in a game: the guide sets her floor again
       if (!this.moved) [this.x, this.y] = this.home();
       this.keepInside(); this.tx = this.x; this.ty = this.y; this.place(); this.onMoved();
     });
@@ -335,6 +409,25 @@ export class Nova {
     this.last = now;
     const cyc = (c) => (this.reduced ? 0 : Math.floor(now / c.ms) % c.n);
 
+    // in a game: she runs after where she is steered, along the floor, and hops when she catches something
+    if (this.ctrl) {
+      const c = this.ctrl, k = this.reduced ? 1 : 1 - Math.pow(1 - 0.32, dt * 60);
+      const nx = this.x + (this.tx - this.x) * k;
+      this.vs += ((nx - this.x) / dt - this.vs) * 0.3;
+      this.x = nx;
+      this.y += (c.y - this.y) * (this.reduced ? 1 : Math.min(1, k * 1.4));
+      const hp = this.hopT ? (now - this.hopT) / 240 : 1;
+      const lift = !this.reduced && hp < 1 ? Math.sin(hp * Math.PI) * 7 : 0;
+      this.el.style.transform = `translate3d(${this.x.toFixed(1)}px, ${(this.y - lift).toFixed(1)}px, 0)`;
+      if (Math.abs(this.vs) > 40) { const r = this.vs > 0 ? CLIPS.runR : CLIPS.runL; this.show(r.r, cyc(r)); }
+      else if (lift > 0) this.show(4, 1);
+      else this.show(CLIPS.idle.r, cyc(CLIPS.idle));
+      this.lastAct = now;
+      if (this.onTick) this.onTick(now);
+      requestAnimationFrame(this.tick);
+      return;
+    }
+
     // follow the cursor with a little lag, so she runs to catch up
     if (this.settling) {
       const k = this.reduced ? 1 : 1 - Math.pow(1 - 0.16, dt * 60);
@@ -343,7 +436,7 @@ export class Nova {
       this.vs += (v - this.vs) * 0.25;
       this.x = nx; this.y = ny; this.place();
       if (!this.dragging && Math.hypot(this.tx - this.x, this.ty - this.y) < 0.6) {
-        this.settling = false; this.vs = 0; this.save(); this.play('jump'); this.onMoved();
+        this.settling = false; this.vs = 0; this.save(); this.play('jump'); this.onMoved(); this.onDropped();
       }
     }
 
@@ -365,10 +458,11 @@ export class Nova {
 
     if (this.strip) {
       // an extra strip; frames in order, the last one held at the end; singing gets a slight sway in time
-      const { cfg: c, t0, loops } = this.strip, t = now - t0;
+      const s = this.strip, { cfg: c, t0, loops } = s, t = now - t0;
       const k = Math.floor(t / c.ms);
-      const f = this.reduced ? 0 : k >= c.n * loops ? c.n - 1 : k % c.n;
+      const f = this.reduced ? (c.still ?? 0) : k >= c.n * loops ? c.n - 1 : k % c.n;
       this.stripEl.style.backgroundPosition = `${-f * c.cw * this.scale}px 0`;
+      if (f !== s.f) { s.f = f; if (s.onFrame) s.onFrame(f); }
       if (c.sway && !this.reduced) this.stripEl.style.transform = `rotate(${(Math.sin(t / 1200 * Math.PI * 2) * 2).toFixed(2)}deg)`;
     } else if (this.settling) {
       if (Math.abs(this.vs) > 45) { const c = this.vs > 0 ? CLIPS.runR : CLIPS.runL; this.show(c.r, cyc(c)); }
@@ -384,6 +478,8 @@ export class Nova {
       else this.show(c.r, (c.from || 0) + (k % c.n));
     } else if (this.act) {
       this.show(CLIPS.idle.r, cyc(CLIPS.idle));
+    } else if (now < (this.peekUntil || 0)) {
+      this.show(9 + (this.peekGaze >> 3), this.peekGaze & 7); // looking at a treat on its way
     } else if (this.panelOpen || this.hover) {
       this.show(CLIPS.wait.r, cyc(CLIPS.wait)); // waiting quietly for a choice
     } else if (this.asleep) {
@@ -395,6 +491,7 @@ export class Nova {
       if (!this.reduced && now - this.lastAct > SLEEP_AFTER) this.play('sleep', () => (this.asleep = true));
       else if (!this.reduced && now > this.nextGlance) { this.nextGlance = now + 9000 + Math.random() * 9000; this.play('glance'); }
     }
+    if (this.onTick) this.onTick(now);
     requestAnimationFrame(this.tick);
   }
 }

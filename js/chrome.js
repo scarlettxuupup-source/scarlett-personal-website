@@ -114,7 +114,12 @@ export function initChrome({ home = '' } = {}) {
   novaEl.setAttribute('aria-expanded', 'false');
   novaEl.setAttribute('aria-controls', 'novaGuide');
   novaEl.setAttribute('aria-label', 'Nova, Scarlett’s AI companion. Press to open her guide, or drag her around.');
-  const nova = new Nova(novaEl, { reduced, onToggle: (o) => guide && guide.toggle(o), onMoved: () => guide && guide.position() });
+  const nova = new Nova(novaEl, {
+    reduced,
+    onToggle: (o) => guide && guide.toggle(o),
+    onMoved: () => guide && guide.position(),
+    onDropped: () => guide && guide.onDrop(),
+  });
   guide = new NovaGuide(nova, { reduced });
   return { nova, guide };
 }
