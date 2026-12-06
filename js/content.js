@@ -4,26 +4,148 @@
 // Work: one simple grid. Each tile shows a name; pointing at it gathers the dots into a photo.
 // line = the one line under the tile. Order: strongest work first.
 // tile = a cover for the home page grid only (the case page keeps img, until its content is settled).
+// Every case page opens with the same four fields, like a résumé line: Role / When / Where / My Part.
+// Pages without a case of their own build them from role, year, where and part.
 export const PROJECTS = [
   {
     id: 'bosch', name: 'Bosch', line: 'AI & Automation Internship',
-    title: 'AI & Automation at Bosch', sub: 'Global RC Development and Running Service Team',
-    role: 'AI & Automation Intern', year: '[Dates]',
-    facts: [['Scope', '5 AI projects'], ['Work', 'Technical feasibility reviews, automation, team survey']],
+    title: 'AI & Automation at Bosch', sub: 'Bringing AI into everyday finance operations',
+    role: 'AI & Automation Intern', year: 'May – August 2026', where: 'GS Accounting, Bosch China · Shanghai',
+    part: 'AI Project Coordination, AI Adoption Research, Project Management & Knowledge Governance',
+    facts: [['Scope', '5+ AI and automation projects'], ['Work', 'AI program coordination, AI adoption research, knowledge base']],
     img: null, tile: 'assets/img/work/bosch.jpg', // the Bosch logo (from 素材/05 Bosch), on its own white, centered
+    // Every Bosch file is internal (marked Internal or "Copyright Robert Bosch GmbH, all rights reserved"), so the page
+    // shows no files, screenshots, colleague names, survey results or system details. Claims follow her résumé lines
+    // and the documents: she coordinated the programs between business and IT, wrote the ESM Agent design draft,
+    // ran the adoption survey and interviews and wrote the report, built the Copilot guide and the Docupedia base.
+    // The methods are redrawn in her own words; numbers are rounded.
+    case: {
+      cover: false,
+      meta: [
+        ['Role', 'AI & Automation Intern'],
+        ['When', 'May – August 2026'],
+        ['Where', 'GS Accounting, Bosch China · Shanghai'],
+        ['My Part', 'AI Project Coordination, AI Adoption Research, Project Management & Knowledge Governance'],
+      ],
+      sections: [
+        {
+          h: 'Overview',
+          p: [
+            'Bosch’s GS Accounting team in Shanghai runs a large volume of SAP finance work, much of it repetitive and rule-based. I spent the summer as an AI & Automation intern, helping the team bring AI into those everyday processes.',
+            'I coordinated more than five AI and automation projects between the finance team and IT, studied how the team actually uses AI, and helped keep the work traceable for whoever picks it up next.',
+          ],
+        },
+      ],
+      modules: [
+        {
+          // three programs: the problem in plain words, her part, the method as a line of steps, and one redrawn figure
+          // (desensitized: no system names, codes, people or data)
+          kind: 'programs', label: 'AI Programs',
+          items: [
+            {
+              name: 'CDD Automation',
+              problem: 'Large numbers of SAP records had to be checked and corrected by hand, one by one.',
+              part: 'I worked between the finance team and IT: we captured how people did the work through screen recordings, narrowed the scope, and turned it into requirements for IT to build from.',
+              steps: ['Screen recordings', 'Narrowed scope', 'Requirements', 'IT development'],
+              // from her CDD Narrow Down document; the business team's own flowchart is not shown
+              fig: {
+                kind: 'checks',
+                checks: [
+                  ['Vendor master data', 'Does the vendor exist under the right company code, with the right accounting data?'],
+                  ['Inbound output setup', 'Is the delivery type and receiving plant combination already set up?'],
+                  ['Create what’s missing', 'If not, maintain the missing setup record.'],
+                  ['Vendor–sales link', 'Link the vendor to the sales organization that invoices the end customer.'],
+                ],
+                note: 'The business team’s end-to-end flow ran to more than thirty steps across three teams. We narrowed the first automation to four checks, each ending in a clear decision: already maintained, move on; missing, create it.',
+              },
+            },
+            {
+              name: 'ESM Agent',
+              problem: 'Service tickets often arrived missing details, such as a tax code or a confirmation number, and each one had to be routed to the right department.',
+              part: 'I wrote the design for the agents that handle, document and analyze tickets, with automation added only once their suggestions prove reliable.',
+              steps: ['Technical check', 'Core analysis engine (MVP)', 'Automated execution'],
+              // the five-agent ticket journey from her ESM Agent draft; her design covers agents 3 to 5
+              fig: {
+                kind: 'agents', scope: [3, 4, 5], scopeLabel: 'My design draft',
+                agents: [
+                  ['Self-service', 'People look for an answer with the agent’s help.'],
+                  ['Ticket creation', 'Tickets are created automatically.'],
+                  ['Handling', 'Each ticket gets confirmed facts, a possible cause and a suggested action.'],
+                  ['Documentation', 'Solved cases become part of the knowledge base.'],
+                  ['Analysis', 'Feedback, error codes and KPIs turn into improvements.'],
+                ],
+                loop: 'What the agents learn flows back into self-service.',
+              },
+            },
+            {
+              name: 'PT Testing AI',
+              problem: 'Every year, finance users ran SAP regression tests by hand, moving between several systems to finish a single scenario.',
+              part: 'I helped coordinate a proposal to automate the most frequent test scenarios and use AI to track coverage and defects.',
+              steps: ['Frequent scenarios', 'Automated tests', 'AI coverage tracking'],
+              fig: {
+                kind: 'shift', fromLabel: 'Today', toLabel: 'Proposed',
+                from: ['Several systems open for a single test scenario', 'Manual data entry, checks and status updates', 'Reactive: problems found late'],
+                to: ['Automated tests for the most frequent scenarios', 'AI analytics on test coverage and defects', 'Proactive, data-informed quality checks'],
+              },
+            },
+          ],
+        },
+        {
+          // her maturity ladder: the seven levels she defined for the report, without the team's results
+          kind: 'ladder', label: 'AI Adoption Research',
+          title: 'Where the team stands with AI, and what to do next.',
+          text: 'I designed a team-wide survey and eleven one-on-one interviews, then wrote a report for management. At its center is a seven-level maturity ladder I defined, from first awareness to AI-native operations.',
+          levels: [
+            ['Awareness', 'Knows about AI but has little or no practical use.'],
+            ['Basic Use', 'Uses AI for isolated tasks: search, writing, summaries.'],
+            ['Active Exploration', 'Combines tools and experiments; quality is still judged by instinct.'],
+            ['Trust Calibration', 'Checks outputs against reliable sources, matched to the task’s risk.'],
+            ['Process Embedding', 'AI is a fixed step, with stable inputs, checks and human confirmation.'],
+            ['Process Redesign', 'Human and AI roles, exceptions and accountability are redesigned end to end.'],
+            ['AI-Native Operations', 'Capabilities scale across people and tasks, and keep improving.'],
+          ],
+        },
+        {
+          // two figures from the report, as she designed them (internal page references and brand bar cropped off)
+          kind: 'photos', layout: 'pairs', captions: true,
+          photos: [
+            ['report-seven-steps', 1800, 672, 'Prompt with precision: seven steps from a vague task to a finished deliverable'],
+            ['report-validation-cycle', 1800, 972, 'Validate before you scale: a loop for testing AI on a real task before it spreads'],
+          ],
+        },
+        {
+          // her Copilot guide: the two slides with no screenshots of internal pages (template footer cropped off)
+          kind: 'photos', label: 'AI Tools Training', layout: 'pairs', captions: true,
+          text: 'I built “AI Tools for Daily Work,” a Copilot guide for the team in English and Chinese, from setup to everyday prompts.',
+          photos: [
+            ['copilot-choose-tool', 1600, 805, 'How to choose the right AI tool'],
+            ['copilot-outlook-prompts', 1600, 805, 'Useful prompts for Outlook Copilot'],
+          ],
+        },
+        {
+          kind: 'areas', label: 'Project Management & Knowledge',
+          items: [
+            ['Project Management', 'Drove meetings and tracked milestones and blockers across the programs.'],
+            ['Knowledge Base', 'Built the team’s Docupedia knowledge base so the work could be traced and handed over.'],
+          ],
+        },
+      ],
+      credits: 'Diagrams are redrawn and figures cleaned of internal details. Names, data and system specifics are left out.',
+    },
   },
   {
     id: 'nys-baroque', name: 'NYS Baroque', line: 'Creative Concept & Paid Social Video · TNH',
-    title: 'NYS Baroque', sub: 'TNH Advertising Agency · Creative Team',
+    title: 'NYS Baroque', sub: 'Early-music organization · Central New York',
     role: 'Creative ideation, concept development, video and social content', year: 'Fall 2026',
     facts: [['Client', 'NYS Baroque'], ['Made', 'A paid social video post, from concept to final cut']],
     img: 'assets/img/work/nys-baroque/cover.jpg',
     case: {
       meta: [
-        ['Role', ['Creative Ideation', 'Concept Development', 'Video & Social Content Execution']],
-        ['Team', 'TNH Advertising Agency · Creative Team'],
+        // a value with a note: the note sits under it in smaller, dimmer type
+        ['Role', { t: 'Creative Team Member', note: 'TNH Advertising Agency' }],
         ['When', 'Fall 2026'],
-        ['Client', 'NYS Baroque'],
+        ['Where', 'Syracuse, New York'],
+        ['My Part', 'Creative Ideation, Concept Development, Video & Social Content Execution'],
       ],
       video: { file: 'assets/video/nys-baroque.mp4', poster: 'assets/img/work/nys-baroque/cover.jpg' },
       sections: [
@@ -46,10 +168,100 @@ export const PROJECTS = [
   },
   {
     id: 'waic', name: 'WAIC UP! Night', line: 'Event Curation & Operations',
-    title: 'WAIC UP! Night 2025', sub: 'World Artificial Intelligence Conference · Shanghai',
-    role: 'Event Manager', year: 'May – Jul 2025',
-    facts: [['Team', '80 volunteers, recruited from zero'], ['Stage', '12 guests'], ['Reach', '5.93M livestream views']],
-    img: null, tile: 'assets/img/work/waic.jpg', // the whole onsite volunteer team
+    title: 'WAIC UP! Night 2025', sub: 'The evening event of WAIC UP!, the conference’s publication',
+    // WAIC = World Artificial Intelligence Conference; WAIC UP! is one of its four brands, the conference publication
+    full: '[W]orld [A]rtificial [I]ntelligence [C]onference',
+    role: 'Event Manager', year: 'May – Jul 2025', where: 'Shanghai, China',
+    part: 'Rundown Planning, Materials Management, On-site Operations, Volunteer Management',
+    facts: [['Team', '40 on-site volunteers'], ['Stage', '15 speakers'], ['Outside', '8 open spaces']],
+    // tile: the home grid keeps the volunteer team. img: the case page opens on the theme wall.
+    img: 'assets/img/work/waic/kv-stage.jpg', tile: 'assets/img/work/waic.jpg',
+    // Sources: the team's working files (the night's cooperation proposal with its draft rundown and meeting agenda,
+    // the 106-item materials list, the debate and Idea Café plans), official coverage (Shanghai Information Office,
+    // CCTV, Xinwen Chenbao) and the event recap. Her part, in her words: she planned the rundown with the team, owned
+    // materials (the agenda lists "完善与优化物料清单——泽辰"), ran the on-site rundown and execution, and followed the
+    // whole project. Figures: 40 volunteers per her file; 15 speakers named in the recap. No official livestream
+    // figure was found, so none is shown. Working files appear only as simplified recreations: no names, no prices.
+    case: {
+      meta: [
+        ['Role', 'Event Manager'],
+        ['When', { t: 'May – July 2025', note: 'The night: July 27, 2025' }],
+        ['Where', 'Shanghai World Expo Exhibition Center'],
+        ['My Part', 'Rundown Planning, Materials Management, On-site Operations & Volunteer Management'],
+      ],
+      sections: [
+        {
+          h: 'Overview',
+          photo: ['main-stage', 1620, 1080, 'The main stage on the night'],
+          p: [
+            'WAIC UP! Night was the youth night of the 2025 World Artificial Intelligence Conference in Shanghai. Its theme, “AI有什么大不了” (roughly, “AI?! So what?”), set out to talk about AI without the hype.',
+            'On the main stage, fifteen speakers gave talks and debated. Outside, eight open spaces, including TEDxXuhui Idea Café, kept the conversation going. The TEDxXuhui team planned and produced the night with WAIC.',
+          ],
+        },
+        {
+          h: 'My Role',
+          photo: ['interview', 1706, 1279, 'Interviewing a speaker'],
+          p: [
+            'As Event Manager on the TEDxXuhui team, I followed the night from the first plan to the last cue. I planned the rundown with the team through version after version, then ran it on site. I owned the materials list and everything on it, and managed the volunteers who staffed the night.',
+          ],
+          list: { label: 'Key Responsibilities', items: ['Rundown Planning & On-site Run of Show', 'Materials List & Management', 'On-site Operations', 'Volunteer Recruitment & Management'] },
+        },
+      ],
+      modules: [
+        {
+          // the two official films, played here on click (WAIC's own YouTube channel)
+          kind: 'videos', label: 'The Night', text: 'Talks and a debate inside, open spaces outside, from dusk until late.',
+          items: [
+            ['E59KZYpYckQ', 'WAIC UP! Night: a new way to experience AI'],
+            ['XKw3fpzXChw', 'If AI can do everything, what remains uniquely human?'],
+          ],
+          source: ['Films from the official WAIC channel', 'https://www.youtube.com/@DONGHAOLANSHENG'],
+        },
+        {
+          // the working files, simplified: real segments, zones and items; no names, no prices
+          kind: 'workfiles', label: 'Behind the Night', title: 'From the first plan to the last cue.',
+          headNote: 'Simplified from the team’s working files. Names and prices are left out.',
+          rundown: {
+            title: 'Run of Show', sub: 'From the July 7 draft',
+            rows: [['16:30', 'Doors & check-in'], ['17:00', 'Opening, then human + AI music'], ['17:14', 'Talks'], ['18:05', 'A dialogue across generations'], ['18:50', 'Break in the open spaces'], ['19:15', 'The debate']],
+            milestones: [['Jul 1–10', 'Invitations'], ['Jul 10', 'Topics'], ['Jul 20', 'Content'], ['Jul 23', 'Slides'], ['Jul 24', 'Rehearsal'], ['Jul 27', 'Full run-through, 2 pm']],
+          },
+          materials: {
+            title: 'Materials List', sub: '106 items, zone by zone',
+            zones: [
+              ['Entrance', [['Wayfinding signs', 4], ['Ticket scanners', 2], ['Walkie-talkies', 10]]],
+              ['Check-in', [['Glow wristbands', 350], ['Badges', 100], ['Staff passes', 50]]],
+              ['Main hall', [['Clickers', 2], ['Dialogue sofas', 8], ['Stage videos', null]]],
+              ['Green room', [['Speaker gifts', 20], ['Speaker certificates', 14]]],
+              ['Idea Café', [['Light sign', 1]]],
+              ['Other', [['First-aid kits', 2], ['Countdown & speaker posters', null]]],
+            ],
+          },
+          team: { photo: ['volunteer-team', 1600, 1067, 'The whole on-site volunteer team'], title: 'Volunteer Team', sub: '40 volunteers on site', text: 'Each matched to a role by interest, experience and personality.' },
+        },
+        {
+          kind: 'links', label: 'Press',
+          groups: [
+            {
+              label: 'Official media & government',
+              items: [
+                ['Shanghai Municipal Government Information Office', 'WAIC 2025 press conference announcing WAIC UP! Night · July 10, 2025', 'https://www.shio.gov.cn/TrueCMS/shxwbgs/2025n_7y_wdsl/content/366f5180-c662-48e6-b24a-5a89c2e89761.htm'],
+                ['CCTV.com', 'WAIC 2025, day two: exhibits by day, WAIC UP! Night after dark · July 28, 2025', 'https://business.cctv.cn/2025/07/28/ARTI7rCKNnSoiLCEHGrrxoiO250728.shtml'],
+                ['Xinwen Chenbao', 'Print preview of WAIC UP! Night (PDF) · July 18, 2025', 'https://ep.shxwcb.com/2025/07/18/img/020718.pdf#page=1'],
+              ],
+            },
+            {
+              label: 'Event recap',
+              items: [
+                ['DoNews', 'WAIC UP! Night: a starlit debate on AI and humanity’s future · July 29, 2025', 'https://www.donews.com/news/detail/4/5764940.html',
+                  [['Sina Tech', 'https://finance.sina.com.cn/tech/it/2025-07-31/doc-infiipua9314048.shtml'], ['ifeng', 'https://i.ifeng.com/c/8lQzeqAiBbT'], ['C114', 'https://www.c114.com.cn/topic/6582/a1293975.html'], ['Gasgoo', 'https://auto.gasgoo.com/news/202507/29I70430189C108.shtml']]],
+              ],
+            },
+          ],
+        },
+      ],
+      credits: 'Event photography from the official WAIC UP! Night 2025 coverage. Films from the official WAIC channel.',
+    },
   },
   {
     id: 'adv307', name: 'Absolut × Ocean Spray', line: 'Advertising Strategy · ADV307',
@@ -59,10 +271,10 @@ export const PROJECTS = [
     img: 'assets/img/work/adv307.jpg',
     case: {
       meta: [
-        ['Role', 'Audience research, insight, communications strategy'],
-        ['Team', '[Team size and members]'],
-        ['When', 'Fall 2026 · ADV307 Media Planning'],
-        ['Brief', 'National U.S. plan · FY28 · $12MM all-in'],
+        ['Role', '[Your role on the team]'],
+        ['When', 'Fall 2026'],
+        ['Where', 'Syracuse University'],
+        ['My Part', 'Audience Research, Consumer Insight, Communications Strategy'],
       ],
       sections: [
         ['Background', 'Absolut and Ocean Spray brought the classic vodka cranberry into cans in 2024, and the range has been growing since. Our brief was a national U.S. media plan for FY28 (July 2027 – June 2028) with a $12MM all-in budget. The challenge was to make the cans a more relevant choice for legal-drinking-age adults 21–34 in a crowded category of canned cocktails, hard seltzers and everything else competing for the same evenings.'],
@@ -80,18 +292,283 @@ export const PROJECTS = [
     },
   },
   {
-    id: 'berkeley', name: 'AI Investment Summit', line: 'Event Marketing · UC Berkeley',
-    title: 'AI Investment Summit 2025', sub: 'UC Berkeley',
-    role: 'Marketing Lead', year: 'Sep – Nov 2025',
-    facts: [['Audience', 'Nearly 1,000, in person and online'], ['Speakers', '20+'], ['Owned', 'Key visual, sponsorship, speakers, run of show']],
-    img: null, tile: 'assets/img/work/berkeley.jpg', // the team
+    id: 'berkeley', name: 'AI Investment Summit', line: 'Event Marketing & Operations',
+    title: 'AI Investment Summit 2025 @ UC Berkeley', sub: 'Connecting Those Seeing Beyond the Noise', // the official slogan
+    // the full name under the short tile name; [brackets] mark the part the tile shows
+    full: '[AI Investment Summit] 2025 @ UC Berkeley',
+    role: 'Marketing Lead', year: 'Sep – Nov 2025', where: 'Berkeley, California',
+    part: 'Community Partnerships, Campaign Coordination, Creative Production & On-site Operations',
+    facts: [['Checked in', '615 of 984 registered (Luma)'], ['Program', '12 sessions, 41 speakers and moderators'], ['Partners', '38 communities tracked']],
+    // img: the official key visual (大会主素材/主视觉海报). tile: the home page cover (the team), unchanged.
+    img: 'assets/img/work/berkeley/kv.jpg', tile: 'assets/img/work/berkeley.jpg',
+    // Sources (Dec 2026): 素材/02 Berkeley AI Investment Summit (BTS photos, Luma dashboard, WeChat links) and
+    // Scarlett_Xu_Portfolio_素材收集/04_UC_Berkeley_AI_Investment_Summit (key visual, logo, published program, partner deck,
+    // Oct 31 agenda); the team's Google Sheets (XVector 材料汇总 for who owned what, the marketing timeline, the two
+    // distribution trackers); Canva "Speaker 邀请函" (pages 1, 9, 10, 27); Luma, BEGIN and the official LinkedIn recap.
+    // The Google Doc "议程与嘉宾" is an early draft with a wish list, so the program follows the Oct 31 agenda, the
+    // published program graphic and the recap. Contacts, phone numbers and internal notes are never shown.
+    case: {
+      longTitle: true,
+      coverCaption: 'The summit’s key visual',
+      meta: [
+        ['Role', 'Marketing Lead'],
+        ['When', 'September – November 2025'],
+        ['Where', 'UC Berkeley, California'],
+        ['My Part', 'Community Partnerships, Campaign Coordination, Speaker & Event Operations'],
+      ],
+      sections: [
+        {
+          h: 'Overview',
+          photo: ['team-desk', 1920, 1280, 'At the organizers’ desk on summit day'],
+          p: [
+            'AI Investment Summit 2025 was a student-led summit at UC Berkeley exploring the evolving AI landscape. Held at Pauley Ballroom on November 2, 2025, it brought together founders, investors, researchers, and students for a day of keynotes and panel discussions.',
+            'Organized through a cross-university coalition, the summit created a platform for conversations across AI research, investment, infrastructure, and emerging applications.',
+            // inline links: {text|url}
+            'The event was listed on {Luma|https://luma.com/summit_berkeley} and {UC Berkeley BEGIN|https://begin.berkeley.edu/events/ai-investment-summit-2025-uc-berkeley}, with updates shared through the {official Summit LinkedIn page|https://www.linkedin.com/company/ai-investment-summit-2025-uc-berkeley/home/} and a {post-event recap|https://www.linkedin.com/posts/ai-investment-summit-2025-uc-berkeley_berkeley-ai-investment-activity-7391965038892417024-VtbX}.',
+          ],
+        },
+      ],
+      modules: [
+        {
+          kind: 'sec', h: 'My Role',
+          photo: ['team-evening', 2000, 1333, 'With the organizing team on the evening of the summit'],
+          p: ['As Marketing Lead, I coordinated community partnerships and cross-channel promotion, developed partner-facing copy and speaker communications, and worked with the design, speaker, and operations teams to bring campaign materials and event-day programming together.'],
+        },
+        {
+          // campaign & community: two figures from the trackers (Marketing Connect Media Materials) and the six channels.
+          // Each channel opens an archive of real posts (screenshots in archive/, captured from the public pages on
+          // 2026-12-05; LinkedIn dates decoded from the post IDs) and, where nothing is public, the organizations the
+          // trackers record as posted. A tracker status is not reach.
+          kind: 'distribution', label: 'Campaign & Community', title: 'Connecting Communities Beyond the Campus',
+          metrics: [['38', 'Partner communities in the outreach network'], ['6', 'Distribution channels']],
+          channelsNote: 'Open a channel to see selected examples.',
+          archiveNote: 'Selected examples from a broader multi-channel outreach effort. These materials offer a snapshot of how the Summit was promoted across partner and professional networks, rather than a complete record of every distribution touchpoint.',
+          channels: [
+            {
+              id: 'instagram', name: 'Instagram', icon: 'instagram.svg', sub: 'Club and community feeds', tag: 'Internal records',
+              intro: 'Partner clubs shared the summit on their own Instagram accounts. Those posts are not archived here, so the record comes from the team’s tracker.',
+              internal: { orgs: ['HYSTA', 'AI101 Labs', 'BCAIA', 'SESE', 'BETA at Berkeley'] },
+            },
+            {
+              // a curated showcase, not the whole campaign. The two Eli Al-Shamari links use the working "eli-alshamari"
+              // address (the "eli-al-shamari" one returns 404). The Junfan Labs article was briefed as "Thinking Robots";
+              // the page names Junfan Labs as its author. Organization homepages are not used in place of posts.
+              id: 'linkedin', name: 'LinkedIn', icon: 'linkedin.png', sub: 'Coverage, partner and sponsor posts', tag: 'Public posts',
+              intro: 'Independent coverage, and posts that co-hosts, speakers and a sponsor shared with their own networks.',
+              linkText: 'View Original on LinkedIn',
+              numbered: true,
+              groups: [
+                {
+                  label: 'Independent Event Coverage',
+                  records: [
+                    { org: 'Swapnil Amin', type: 'Independent coverage · LinkedIn article', title: 'AI Investment Summit 2025 @ UC Berkeley', date: 'Nov 3, 2025', img: 'li-swapnil-amin', desc: 'A detailed recap of the keynotes, research, foundation models, infrastructure and investment themes, with candid notes on the event experience and logistics.', url: 'https://www.linkedin.com/pulse/ai-investment-summit-2025-uc-berkeley-swapnil-amin-zt6kc/' },
+                    { org: 'Junfan Labs', type: 'Industry coverage · LinkedIn article', title: 'UC Berkeley AI Investment Summit: From the Future of Intelligence to the Next Compute Stack', date: 'Nov 3, 2025', img: 'li-junfan-labs', desc: 'An industry-focused recap: the future of intelligence, compute infrastructure, foundation models, AI-native products and startup ecosystems.', url: 'https://www.linkedin.com/pulse/uc-berkeley-ai-investment-summit-from-future-intelligence-next-compute-ogtuc/' },
+                  ],
+                },
+                {
+                  label: 'Partner & Network Amplification',
+                  records: [
+                    { org: 'Eli Al-Shamari · GLO', type: 'Co-host announcement', title: 'Pre-event announcement', date: 'Oct 29, 2025', img: 'li-glo-announce', desc: 'Introduces the summit, its speakers, its audience and the cross-university organizing coalition.', url: 'https://www.linkedin.com/posts/eli-alshamari_aiinvestmentsummit-berkeley-aiinnovation-activity-7389363263551168512-sweI' },
+                    { org: 'Eli Al-Shamari · GLO', type: 'Co-host reflection', title: 'Post-event reflection', date: 'Nov 4, 2025', img: 'li-glo-recap', desc: 'On the speakers, the conversations and the AI community around the summit.', url: 'https://www.linkedin.com/posts/eli-alshamari_aiinvestmentsummit-ucberkeley-airevolution-activity-7391580014011662337-Ilcs' },
+                    { org: 'Qian Chen · Co-Founder & COO, Valley101', type: 'Speaker post', title: 'On her fireside chat with Julia Villagra', date: 'Nov 24, 2025', img: 'li-qian-chen', desc: 'Her conversation with Julia Villagra about building organizations that drive innovation and breakthroughs.', url: 'https://www.linkedin.com/posts/qianchen_it-was-a-lovely-trip-driving-to-the-berkeley-activity-7398867877031809024-lfcu', profile: 'https://www.linkedin.com/in/qianchen/' },
+                    { org: 'Gloria Zhang', type: 'Moderator post', title: 'Moderating the multimodality panel', date: 'Nov 7, 2025', img: 'li-gloria-zhang', desc: 'Takeaways from the panel on scaling multimodal AI from lab to billions.', url: 'https://www.linkedin.com/posts/gloriawzhang_had-an-incredible-time-moderating-the-multimodality-activity-7392557710753366016-GCuP' },
+                    { org: 'Orbifold AI', type: 'Speaker’s company post', title: 'Scaling multimodal AI from lab to billions', date: 'Nov 5, 2025', img: 'li-orbifold', desc: 'The company on its CEO’s turn on the multimodal AI panel.', url: 'https://www.linkedin.com/posts/orbifold-ai_orbifoldai-ucb-multimodalai-activity-7391866891121823744-uDb_' },
+                  ],
+                },
+                {
+                  label: 'Sponsor Amplification',
+                  records: [
+                    { org: 'Atlas Cloud', type: 'Official sponsor post', title: 'Proud to sponsor AI Investment Summit 2025', date: 'Nov 1, 2025', img: 'li-atlas-cloud', desc: 'The sponsor announces its support and shares the summit’s positioning and registration details.', url: 'https://www.linkedin.com/posts/atlas-cloudai_ai-investment-summit-2025-uc-berkeley-activity-7390491664190193664-oAoV' },
+                  ],
+                },
+              ],
+              crossRef: ['The Summit’s own recap is linked in the Overview.', 'https://www.linkedin.com/posts/ai-investment-summit-2025-uc-berkeley_berkeley-ai-investment-activity-7391965038892417024-VtbX'],
+              internal: { orgs: ['AGI 降临派', 'Berkeley SkyDeck', 'SESE', 'HVCC', 'Cred', 'Blackskies Investments'] },
+            },
+            {
+              id: 'email', name: 'Email Lists', icon: 'email', sub: 'Partner newsletters and lists', tag: 'Public newsletter',
+              intro: 'Partners sent the announcement to their mailing lists and newsletters. One newsletter is public on Substack; the rest are recorded in the tracker.',
+              groups: [
+                {
+                  label: 'Newsletter',
+                  records: [
+                    { org: 'JJLake · Yifu Liu', type: 'Newsletter', label: 'Partner newsletter feature', date: 'Oct 19, 2025', img: 'substack-jjlake', desc: 'An announcement with the speakers, the summit’s positioning and the JJLake_15 code. A public Substack article; delivery to subscribers isn’t verified here.', url: 'https://jjlake.substack.com/p/ai-investment-summit-2025-uc-berkeley' },
+                  ],
+                },
+              ],
+              internal: { orgs: ['HYSTA', 'CBA', 'GPTDAO', 'JJLake', 'HVCC', 'Cred', 'Blackskies Investments', 'Founders Bay', 'VANTA'] },
+            },
+            {
+              id: 'wechat', name: 'WeChat Official Accounts', icon: 'wechat.svg', sub: 'Co-host and partner articles', tag: 'Public articles',
+              intro: 'Co-hosts published long-form articles on their official accounts, before and after the summit. More partner accounts are recorded in the tracker.',
+              groups: [
+                {
+                  label: 'Before the summit',
+                  records: [
+                    { org: 'CEO', type: 'Pre-event promotion', label: 'Co-host announcement', date: 'Sep 5, 2025', img: 'wechat-ceo', desc: 'The co-hosts’ first announcement of the summit, its date and venue.', url: 'https://mp.weixin.qq.com/s/n51EuI3uuhtsOA8k4dh6SA' },
+                    { org: 'Berkeley ACE', type: 'Pre-event promotion', label: 'Co-host announcement', date: 'Sep 5, 2025', img: 'wechat-ace', desc: 'The same announcement, published the same evening by another co-host.', url: 'https://mp.weixin.qq.com/s/uQd4D1RTL_OkWjezwu3Raw' },
+                  ],
+                },
+                {
+                  label: 'After the summit',
+                  records: [
+                    { org: 'Vanta TechLab', type: 'Post-event recap', label: 'Co-host recap', date: 'Nov 7, 2025', img: 'wechat-vanta', desc: 'A co-host’s recap of the day, with photos from the stage.', url: 'https://mp.weixin.qq.com/s/mFe9RERLrd5Wkoj5OzmQNQ' },
+                  ],
+                },
+              ],
+              internal: { orgs: ['HYSTA', 'Bay Area 创新活动汇总', 'Z Potential', 'UCD CSSA', 'GVALN', 'Berkeley China Summit', '信号漫游', 'BCSSA', 'CPU', 'SESE', 'MIT CHIEF', 'ACE Berkeley', 'VANTA', 'CEO', 'BETA at Berkeley'] },
+            },
+            {
+              id: 'wechat-groups', name: 'WeChat Groups', icon: 'groups', sub: 'Private community groups', tag: 'Internal records',
+              intro: 'Shared inside private WeChat groups. These have no public links, and screenshots would show private conversations, so only the record is shown.',
+              internal: { private: true, orgs: ['AGI 降临派', 'Z Potential', 'AISA', '微调', 'GVALN', 'Berkeley China Summit', '信号漫游', 'AI101 Labs', 'BCSSA', 'CPU', 'SESE', 'MIT CHIEF', 'ACE Berkeley', 'VANTA', 'BETA at Berkeley'], more: 'and groups run by two individual organizers' },
+            },
+            {
+              id: 'xiaohongshu', name: 'Xiaohongshu (RED)', icon: 'xiaohongshu.svg', sub: 'Campus community notes', tag: 'Internal records',
+              intro: 'Three campus organizations posted on Xiaohongshu. The notes are not linked here; the record comes from the tracker.',
+              internal: { orgs: ['SESE', 'ACE Berkeley', 'BETA at Berkeley'] },
+            },
+          ],
+        },
+        {
+          // one curated gallery: selected creative, the program, and behind the scenes. Speaker posters from Canva
+          // "Speaker 邀请函" (speakers who took part). She coordinated the design work; the design team designed it.
+          kind: 'gallery', label: 'Selected Work', title: 'The Work Behind the Summit',
+          text: 'From partner-ready campaign materials to speaker coordination and on-site execution, I worked across teams to help bring the Summit together.',
+          headNote: 'Visual design by the Summit design team; creative production and partner coordination led by me.',
+          // rows: a strip (scrolls sideways, a count, arrows), a single wide image, or a pair
+          rows: [
+            // every square speaker poster for speakers on the final program, in program order (Canva "Speaker 邀请函");
+            // posters for invitees who did not appear on the program are left out
+            { label: 'Speaker Posters', layout: 'strip', photos: [
+              ['poster-tianfu-fu', 800, 799, 'Tianfu Fu'],
+              ['poster-jenny-xiao', 800, 799, 'Jenny Xiao'],
+              ['poster-jiantao-jiao', 800, 799, 'Jiantao Jiao'],
+              ['poster-shao', 800, 799, 'Sophia Shao'],
+              ['poster-raghu-prabhakar', 800, 799, 'Raghu Prabhakar'],
+              ['poster-cloris', 800, 799, 'Cloris, MC'],
+              ['poster-socher', 800, 799, 'Richard Socher'],
+              ['poster-matt-white', 800, 799, 'Matt White'],
+              ['poster-irving-hsu', 800, 799, 'Irving Hsu'],
+              ['poster-ashish-agrawal', 800, 799, 'Ashish Agrawal'],
+              ['poster-shannon-mcclenaghan', 800, 799, 'Shannon McClenaghan'],
+              ['poster-khalil-fuller', 800, 799, 'Khalil Fuller'],
+              ['poster-sanjay-velappan', 800, 799, 'Sanjay Velappan'],
+              ['poster-julia-villagra', 800, 799, 'Julia Villagra'],
+              ['poster-qian-chen', 800, 799, 'Qian Chen'],
+              ['poster-martin-beraja', 800, 799, 'Martin Beraja'],
+              ['poster-fei-wang', 800, 799, 'Fei Wang'],
+              ['poster-le-cong', 800, 799, 'Le Cong'],
+              ['poster-lu-zhang', 800, 799, 'Lu Zhang'],
+              ['poster-hyunjoon-jung', 800, 799, 'HyunJoon Jung'],
+              ['poster-yong-jae-lee', 800, 799, 'Yong Jae Lee'],
+              ['poster-nemil-dalal', 800, 799, 'Nemil Dalal'],
+              ['poster-kun-p', 800, 799, 'Kun P.'],
+              ['poster-buhler', 800, 799, 'Konstantine Buhler'],
+              ['poster-tang', 800, 799, 'Chon Tang'],
+              ['poster-david-hefter', 800, 799, 'David Hefter'],
+              ['poster-grace-gong', 800, 799, 'Grace Gong'],
+            ] },
+            // the printed program: the morning panel (agenda, speakers) and the afternoon panel (agenda, sponsors) belong together
+            { label: 'Program', layout: 'stack', photos: [
+              ['program-spread', 3200, 1236, 'The printed program: morning and afternoon, speakers, sponsors and partners'],
+            ] },
+            // campaign and partner materials from the team's Canva files and the partner deck (Summary 10.6)
+            { label: 'Campaign & Partner Materials', layout: 'strip', photos: [
+              ['campaign-social', 800, 450, 'Social post: featured speakers and registration'],
+              ['campaign-vertical', 560, 792, 'Promotional poster'],
+              ['deck-about', 1600, 900, 'Partner deck: who comes'],
+              ['deck-communities', 1600, 900, 'Partner deck: the communities we expected to reach'],
+              ['deck-partners', 1600, 900, 'Partner deck: partners'],
+              ['speaker-invitation', 600, 777, 'Speaker invitation letter'],
+              ['vip-lunch-menu', 560, 792, 'VIP lunch menu'],
+            ] },
+            // the two photos are different moments: one by day, one in the evening
+            { label: 'Behind the Scenes', layout: 'pairs', photos: [
+              ['backstage-speaker', 1440, 1080, 'Backstage with a speaker'],
+              ['dinner-2', 2000, 1333, 'The team and guests that evening'],
+            ] },
+          ],
+        },
+        {
+          kind: 'metrics', label: 'Outcomes',
+          items: [
+            ['615', 'Checked in on site'],
+            ['12', 'Sessions'],
+            ['40+', 'Speakers and moderators'],
+          ],
+          note: 'Attendance figures from the Luma event dashboard; program figures from the published agenda and official Summit recap.',
+        },
+      ],
+      credits: 'Produced by a cross-university student organizing team, with contributions from marketing, design, speaker, and operations teams.',
+    },
   },
   {
     id: 'nhisa', name: 'NHISA', line: 'Organization & Community Building',
-    title: 'Newhouse International Student Association', sub: 'NHISA · Syracuse University',
-    role: 'Co-founder & President', year: '[Year] – now',
-    facts: [['Built', 'Structure, website, events, alumni network']],
+    title: 'NHISA', sub: 'Building a System That Connects Generations',
+    // the full name under the short one; [brackets] mark the letters that make the acronym
+    full: '[N]ew[h]ouse [I]nternational [S]tudent [A]ssociation',
+    role: 'Co-Founder & President', year: 'Spring 2026 – Present', where: 'S.I. Newhouse School, Syracuse University',
+    part: 'Strategy, Research & Program Development',
+    facts: [['Built', 'Strategy, Knowledge Hub research, career resources, Coffee Chat framework']],
     img: 'assets/img/work/nhisa.jpg',
+    // An early-stage organization-building case study, not a report on a running organization. Only what is
+    // confirmed appears: the initial website is published (built by teammates; content still evolving) and Coffee Chat
+    // is a designed framework, still in development. Proposed events, internal documents, screenshots and counts stay
+    // in the team's own files. Status words: published ≠ complete, designed ≠ launched, planned ≠ implemented.
+    case: {
+      cover: false,
+      // the live homepage in place of a cover (never a screenshot, so it stays current as the site changes)
+      site: { url: 'carlton0209.github.io/NHISA', href: 'https://carlton0209.github.io/NHISA/', caption: 'The NHISA website, live. Its content is still evolving.' },
+      meta: [
+        ['Role', 'Co-Founder & President'],
+        ['When', 'Spring 2026 – Present'],
+        ['Where', 'S.I. Newhouse School, Syracuse University'],
+        ['My Part', 'Strategy, Research & Program Development'],
+      ],
+      sections: [
+        {
+          h: 'Overview',
+          p: [
+            'NHISA, the Newhouse International Student Association, is an existing student organization that a small team of us began rebuilding in 2026.',
+            'International students often depend on informal networks to find opportunities, navigate academic and professional life, and learn from those who came before. The question we started from: how to make those connections and that knowledge more accessible, and make them last.',
+          ],
+        },
+      ],
+      modules: [
+        {
+          // the one diagram: three generations, the two pillars between them, and where each initiative stands.
+          // done = completed and public; dev = still being built
+          kind: 'strategy', label: 'Strategy & Current Progress',
+          title: 'Making connections easier to build, knowledge easier to access, and experience easier to pass on.',
+          // read top to bottom: each generation, then what passes to the next. done = built and public (solid line);
+          // dev = still being built (dashed line)
+          flow: [
+            { gen: 'Alumni' },
+            { n: '01', name: 'Connect', initiative: 'Coffee Chat', state: 'dev', status: 'In development',
+              purpose: 'Create opportunities for professional connections and experience sharing.' },
+            { gen: 'Current Students' },
+            { n: '02', name: 'Preserve', initiative: 'Knowledge Hub', state: 'done', status: 'Initial website published, content still evolving',
+              purpose: 'Organize and preserve useful knowledge and resources for future generations.' },
+            { gen: 'Future Students' },
+          ],
+        },
+        {
+          kind: 'areas', label: 'My Contribution',
+          items: [
+            ['Vision & Strategy', 'Helped establish the founding narrative, organizational vision, and strategic direction.'],
+            ['Research & Knowledge Architecture', 'Researched student needs and developed the initial content structure for the Knowledge Hub.'],
+            ['Resource Development', 'Developed career-related resources and practical student guides.'],
+            ['Program & Organizational Planning', 'Designed the initial Coffee Chat framework and contributed to organizational planning and continuity documentation.'],
+          ],
+        },
+        {
+          kind: 'closing',
+          text: 'NHISA is still early, and most of the work is ahead. The aim is a student community that stays connected, and keeps what it learns, long after any one of us graduates.',
+        },
+      ],
+      credits: 'The initial website was designed and built by teammates on the Knowledge Hub team.',
+    },
   },
   {
     id: 'tedx', name: 'TEDxXuhui Youth', line: 'Event Programming',
@@ -112,6 +589,8 @@ export const PROJECTS = [
       sections: [
         {
           h: 'Overview',
+          // a photo in the column under the label: [file in assets/img/work/<id>/, width, height, caption]
+          photo: ['day-speakers', 2000, 1334, 'The speakers and organizers on stage'],
           p: [
             'Time Capsule was an independently organized TEDx Youth conference held in Shanghai on August 8, 2025. Bringing together nine speakers across generations and disciplines, the event explored childhood curiosity, personal growth, scientific discovery, creativity, resilience, and the possibilities of the future.',
             'Beyond the main stage, the conference introduced its inaugural evening Idea Café, creating an additional space for conversations and the exchange of ideas.',
@@ -120,6 +599,7 @@ export const PROJECTS = [
         },
         {
           h: 'My Role',
+          photo: ['bts-on-site', 1767, 1178, 'On site at the venue during the conference'],
           p: [
             'As Co-organizer, I oversaw the conference’s overall planning and production, coordinated across teams, and led volunteer management.',
             'My central curatorial contribution was shaping the overarching Time Capsule narrative and determining the final speaker sequence, connecting nine distinct talks into a cohesive experience for the audience.',
@@ -129,7 +609,24 @@ export const PROJECTS = [
       ],
       modules: [
         {
-          kind: 'talks', label: 'Speakers & Talks', text: 'Nine perspectives across generations, connected through a single curatorial narrative.',
+          // the two parts of the day, side by side, so the evening session is not missed below the talks
+          kind: 'stages', label: 'The Event',
+          items: [
+            {
+              when: 'Day', title: 'The Conference',
+              photo: ['day-audience', 2000, 1334, 'Speakers, audience and team at the conference'],
+              text: 'Nine talks on the main stage, from a young AI creator to an 89-year-old retired educator.',
+              link: ['Watch the talks', '#talks'],
+            },
+            {
+              when: 'Evening', title: 'Idea Café — After Dark',
+              photo: ['idea-cafe', 2000, 1334, 'Idea Café, the evening session'],
+              text: 'For the first time, TEDxXuhui Youth introduced an evening Idea Café alongside its daytime conference. The session extended the experience beyond the main stage, creating space for conversations, shared perspectives, and community connections.',
+            },
+          ],
+        },
+        {
+          kind: 'talks', id: 'talks', label: 'Speakers & Talks', text: 'Nine perspectives across generations, connected through a single curatorial narrative.',
           // speaking order (final rundown). Each: YouTube video id (TEDx Talks), talk title, original title, English name,
           // Chinese name, one-line bio, poster (assets/img/work/tedx/poster-*.jpg, from 海报成品 2)
           talks: [
@@ -154,28 +651,28 @@ export const PROJECTS = [
           ],
         },
         {
-          // 青年大会日场: the audience and the stage, large
-          kind: 'photos', label: 'The Conference', layout: 'stack',
-          photos: [
-            ['day-audience', 2000, 1334, 'Speakers, audience and team at the conference'],
-            ['day-speakers', 2000, 1334, 'The speakers on stage'],
+          // the volunteer system, from the team's 志愿者管理体系 mind map and the volunteer interview sheet (its tabs
+          // only: interviews, confirmed list, schedules; no personal details used)
+          kind: 'flow', label: 'Volunteer System', text: 'Volunteers joined through one process and worked in ten teams.',
+          steps: [
+            ['Recruit', 'Posters and sign-up forms on WeChat, Xiaohongshu, Weibo and Douyin'],
+            ['Screen & Interview', 'Applications screened by several people, then video interviews with two or more interviewers'],
+            ['Meet & Confirm', 'An in-person meeting with the core curation team before each place was confirmed'],
+            ['Assign', 'Every volunteer placed in one of ten teams, from stage crew to check-in'],
+            ['Train & Recognize', 'Modular training, a points system for every event, certificates and showcases'],
           ],
+          chipsLabel: 'Ten teams',
+          channels: ['Control', 'Stage Crew', 'Speaker Assistants', 'Materials', 'Wayfinding', 'Check-in & Tickets', 'Partnerships', 'Photo & Video', 'Communications', 'Floaters'],
         },
         {
-          // Idea Cafe: its own section, the evening after the conference
-          kind: 'photos', label: 'Idea Café — After Dark', layout: 'stack',
-          text: 'For the first time, TEDxXuhui Youth introduced an evening Idea Café alongside its daytime conference. The session extended the experience beyond the main stage, creating space for conversations, shared perspectives, and community connections.',
-          photos: [['idea-cafe', 2000, 1334, 'Idea Café, the evening session']],
-        },
-        {
-          // BTS, with the team photo from 青年大会日场 first
-          kind: 'photos', label: 'Behind the Scenes', layout: 'lead', captions: true, // a small line under each photo
+          // BTS: four photos in a 2 × 2 grid, none larger. The two posed shots in front of the TEDx letters
+          // (core team, with Mengjia) sit on a diagonal, so they never stand side by side.
+          kind: 'photos', label: 'Behind the Scenes', layout: 'pairs', captions: true, // a small line under each photo
           text: 'Time Capsule was brought to life through the collective efforts of our organizing team, speakers, creative collaborators, and volunteers.',
           photos: [
-            ['day-team', 2000, 1334, 'The full organizing team and volunteers on stage at the end of the conference day'],
             ['bts-core-team', 2000, 1334, 'The core organizing team behind Time Capsule'],
+            ['day-team', 2000, 1334, 'The full organizing team and volunteers on stage at the end of the conference day'],
             ['bts-certificates', 2000, 1334, 'Presenting certificates to the speakers at the close of the conference'],
-            ['bts-on-site', 1767, 1178, 'On site at the venue during the conference'],
             ['bts-with-mengjia', 2000, 1334, 'With Mengjia Ma, organizer of TEDxXuhui Youth'],
           ],
         },
@@ -184,61 +681,88 @@ export const PROJECTS = [
     },
   },
   {
-    // two classes, one method: the campaign is written and storyboarded with AI, then every frame is made with AI tools
-    id: 'adv208', name: 'AI Campaigns', line: 'AI Script & Film · ADV208, ADV206',
-    title: 'Campaigns made with AI', sub: 'ADV208 · Jollibee   /   ADV206 · Claude, Dove',
+    // ads made with AI in class (Scarlett: "课堂尝试"): films, stills and storyboards. "Ad creative" is the growth-marketing
+    // word for those assets. One block per class; no cover at the top of the page, the Jollibee film opens its block.
+    id: 'adv208', name: 'AI Ad Creative', line: 'AI Script & Film',
+    title: 'AI Ad Creative', sub: 'Jollibee · Claude',
     role: 'AI script, storyboard and film', year: 'Spring – Fall 2026',
     facts: [['Classes', 'ADV208 · ADV206'], ['Made with', 'AI image, video and voice tools']],
     img: 'assets/img/work/ai/jollibee-cover.jpg',
     case: {
       meta: [
-        ['Classes', ['ADV208 · Spring 2026', 'ADV206 · Fall 2026']],
-        ['Method', ['Script and storyboard with AI', 'Every frame made with AI']],
-        ['Brands', ['Jollibee', 'Claude · Dove']],
-        ['Result', 'Highest grade in the class (ADV208)'],
+        ['Role', '[Role, e.g. AI Filmmaker]'],
+        ['When', ['ADV208 · Spring 2026', 'ADV206 · Fall 2026']],
+        ['Where', 'Syracuse University'],
+        ['My Part', 'Prompting, AI Keyframes, Animation & Editing, AI Voiceover'],
       ],
-      video: { file: 'assets/video/jollibee.mp4', poster: 'assets/img/work/ai/jollibee-cover.jpg' },
-      sections: [
-        ['Overview', 'In two classes I used the same method: write and storyboard the campaign with AI, then make every frame with AI tools.'],
-      ],
+      cover: false, // no picture or film at the top of this page
+      sections: [],
       // each block: one class. Images are small thumbnails that open full size.
       blocks: [
         {
           label: 'ADV208 · Spring 2026', title: 'Jollibee · Join Our Table',
           overview: 'A campaign that answers a fading American habit, the family dinner, with an open seat at Jollibee’s table.',
-          // from the team's deck ("Join Our Table")
-          points: [
-            ['The insight', 'Family dinners are rarer than ever: only 30–50% of American families eat dinner together regularly.'],
-            ['The idea', 'Jollibee is here for you, even when you’re away from home.'],
-            ['The line', '“You’re always welcome at our table.”'],
-          ],
-          list: {
-            label: 'How it shows up',
-            items: [
-              'Out of home: four billboards for moments everyone knows, from politics at dinner to grandma asking when you’re getting married. Each one ends: “You’re still invited to our table.”',
-              'On social: family creators like the Dougherty Dozen.',
-              'A film, made with AI: a daughter brings Jollibee home, and the most doubtful person at the table comes around.',
+          // the film: the team found the idea and insight together; Scarlett made the film alone. The workflow says so in
+          // one line. Tools (confirmed by Scarlett): prompts in ChatGPT, keyframes in Gemini, motion in Luma Dream Machine
+          // (clips from app.lumalabs.ai), voice in ElevenLabs.
+          film: {
+            file: 'assets/video/jollibee.mp4', poster: 'assets/img/work/ai/jollibee-cover.jpg', // the doubtful dad
+            stepsLabel: 'Workflow',
+            stepsLead: 'The idea was ours. Turning it into a film was my part.', // Scarlett's choice
+            // each step: what, the tool, its logo (assets/img/tools/, official marks as the brands give them, unaltered:
+            // OpenAI's white Blossom from openai-logos.zip, after Scarlett agreed to OpenAI's Marks usage terms on 2026-12-05;
+            // Gemini and ElevenLabs from Simple Icons; Luma's white symbol from its media kit). Credited at the page's foot.
+            steps: [
+              ['Idea', 'With the team'],
+              ['Prompts', 'ChatGPT', 'chatgpt.svg'],
+              ['Keyframes', 'Gemini', 'gemini.svg'],
+              ['Motion', 'Luma Dream Machine', 'luma.svg'],
+              ['Voice', 'ElevenLabs', 'elevenlabs.svg'],
             ],
           },
-          // two pages from the deck, shown a little larger than the thumbnails: [file, width, height, caption]
-          figs: [['jollibee-key', 1916, 1076, 'Key visual'], ['jollibee-ooh', 1536, 1024, 'Out of home: billboard, bus stop, food court, airport']],
+          // every keyframe, in a strip that scrolls sideways: the first five tell the story at a glance (car, door, the
+          // doubtful dad, the teen, the table), the rest follow in story order (制作过程 1–19, then the later ones)
+          galleryLabel: 'Keyframes, made with Gemini',
+          strip: true,
+          gallery: [['jollibee-kf-01', 1376, 768], ['jollibee-kf-04', 1376, 768], ['jollibee-kf-07', 1377, 768], ['jollibee-kf-15', 1377, 768], ['jollibee-kf-18', 1600, 900], ['jollibee-kf-02', 1376, 768], ['jollibee-kf-03', 1376, 768], ['jollibee-kf-05', 1376, 768], ['jollibee-kf-06', 1376, 768], ['jollibee-kf-08', 1377, 768], ['jollibee-kf-09', 1376, 768], ['jollibee-kf-10', 1377, 768], ['jollibee-kf-11', 1377, 768], ['jollibee-kf-12', 1377, 768], ['jollibee-kf-13', 1377, 768], ['jollibee-kf-14', 1376, 768], ['jollibee-kf-16', 1377, 768], ['jollibee-kf-17', 1600, 900], ['jollibee-kf-19', 1600, 899], ['jollibee-kf-20', 1600, 900], ['jollibee-kf-21', 1600, 900], ['jollibee-kf-22', 1600, 900], ['jollibee-kf-23', 1600, 900], ['jollibee-kf-24', 1600, 900], ['jollibee-kf-25', 1600, 900], ['jollibee-kf-26', 1600, 900], ['jollibee-kf-27', 1600, 900], ['jollibee-kf-28', 1600, 900]],
+          // the strategy, from the team's deck ("Join Our Table"), named the way growth and product marketers name it:
+          // insight, positioning, message, channels
+          campaign: { label: 'Strategy', result: 'Highest grade in the class · ADV208' }, // result: a small line at the end of the block
+          points: [
+            ['Insight', 'Family dinners are rarer than ever: only 30–50% of American families eat dinner together regularly.'],
+            ['Positioning', 'Jollibee is here for you, even when you’re away from home.'],
+            ['Message', '“You’re always welcome at our table.”'],
+          ],
+          list: {
+            label: 'Channels',
+            items: [
+              'Out of home: four billboards for moments everyone knows, from politics at dinner to grandma asking when you’re getting married. Each one ends: “You’re still invited to our table.”',
+              'Social: family creators like the Dougherty Dozen.',
+              'Film, made with AI: a daughter brings Jollibee home, and the most doubtful person at the table comes around.',
+            ],
+          },
+          // three pages from the deck: [file, width, height, caption]. The insight is deck page 16 (a screen capture of the
+          // read-only Canva view, 800 px wide). No page that shows the team's names: her class name differs from the site's.
+          figs: [['jollibee-key', 1916, 1076, 'Key visual'], ['jollibee-ooh', 1536, 1024, 'Out of home: billboard, bus stop, food court, airport'], ['jollibee-insight', 800, 450, 'The insight, from the deck']],
           note: 'The pitch opened with a game, Jollibee Feud: the five worst and five best things that happen at a family dinner.',
-          team: 'Lauren Yucha, Ana Staszak, Zechen Xu, Maddie McFadden',
-          galleryLabel: 'Storyboard and leave-behind, made with AI',
-          gallery: [['jollibee-1', 1376, 768], ['jollibee-4', 1376, 768], ['jollibee-7', 1377, 768], ['jollibee-15', 1377, 768], ['jollibee-18', 1600, 900], ['jollibee-invite', 1600, 900]],
         },
         {
+          // the idea is Claude's own Super Bowl LX campaign (Feb 2026: four spots, people playing AI assistants who turn
+          // advice into a pitch); Scarlett remade it on her own, with new scripts, all made with AI. Four different spots,
+          // so four numbered groups.
           label: 'ADV206 · Fall 2026', title: 'Claude',
-          text: 'Four short spots in which an AI assistant answers an honest question with a sales pitch: a homework helper pushing GHOST Energy Drinks, a career advisor selling Colgate, a train ride home, and a mahjong table. Each one ends on the same line.',
+          text: 'Claude’s Super Bowl LX campaign cast actors as AI assistants who turn honest advice into a sales pitch. I kept the idea and made four new spots with AI, scripts included.',
           line: '“Ads are coming to AI. But not to Claude.”',
-          gallery: [['claude-1', 1600, 985], ['claude-3', 1600, 985], ['claude-4', 1600, 985], ['claude-5', 1600, 985], ['claude-7', 1600, 985], ['claude-8', 1600, 985], ['claude-board-1', 2000, 1121], ['claude-board-2', 2000, 1123]],
-        },
-        {
-          label: 'ADV206 · Fall 2026', title: 'Dove · Dove-ture Beauty',
-          text: 'An eleven-frame illustrated story. Three classmates, drawn as an eagle, a tiger and a koi, borrow each other’s looks through their phones, then walk through the school gate together.',
-          gallery: [['dove-1', 572, 1024], ['dove-2', 572, 1024], ['dove-3', 572, 1024], ['dove-4', 572, 1024], ['dove-5', 572, 1024], ['dove-6', 572, 1024], ['dove-7', 572, 1024], ['dove-8', 572, 1024], ['dove-9', 572, 1024], ['dove-10', 572, 1024], ['dove-11', 572, 1024]],
+          // each spot: the moment, what the "assistant" sells, its frames (three stills, or one storyboard)
+          spots: [
+            { title: 'Homework help', pitch: 'GHOST Energy Drinks', frames: [['claude-1', 1600, 985], ['claude-3', 1600, 985], ['claude-4', 1600, 985]] },
+            { title: 'Career advice', pitch: 'Colgate Whitening Pro', frames: [['claude-5', 1600, 985], ['claude-7', 1600, 985], ['claude-8', 1600, 985]] },
+            { title: 'The train home', pitch: 'Red date cakes, then an electric car', frames: [['claude-board-1', 2000, 1121]] },
+            { title: 'The mahjong table', pitch: 'An electric wheelchair', frames: [['claude-board-2', 2000, 1123]] },
+          ],
         },
       ],
+      credits: 'Tool logos belong to their owners: ChatGPT and the Blossom to OpenAI, Gemini to Google, Luma Dream Machine to Luma AI, ElevenLabs to ElevenLabs.',
     },
   },
 ];
@@ -298,53 +822,53 @@ export const PREVIEW = { photos: ['bigsur-1', 'overlook-4'], film: 'food-festiva
 export const FILMS = [
   {
     kind: 'own', id: 'food-festival', title: 'International Food Festival', when: 'April 2025',
-    role: 'Director, camera and edit', by: 'Made alone, in my first year at Newhouse as a Television, Radio & Film student',
-    line: 'A promo film for the university’s International Food Festival.',
+    role: 'Director · Camera Operator · Editor', by: 'Made alone, in my first year at Newhouse as a Television, Radio & Film student',
+    line: 'A promotional video for Syracuse University’s 2025 International Food Festival, a celebration of the university’s diverse global community through traditional foods, cultural exhibits, artistic presentations, and performances.',
     poster: 'assets/img/film/food-festival.jpg', file: 'assets/video/food-festival.mp4',
   },
   {
-    kind: 'own', id: 'documentary', title: 'Four Days, One Project', when: 'Summer 2021',
-    role: 'Director, editor, interviewer', by: 'A mockumentary, made the summer before high school',
-    line: 'One middle schooler and three high schoolers, and the four days they spent on one project.',
+    kind: 'own', id: 'documentary', title: 'A Melody of Hearts and Buddha’s Whisper', when: 'Summer 2021',
+    role: 'Director · Editor · Interviewer', by: 'An observational documentary, made the summer before high school',
+    line: 'An observational documentary about a Tibetan community in Danba, Sichuan, where plans for a local museum and the migration of younger generations raise urgent questions about preserving historic monasteries, Tibetan Buddhist traditions, and a way of life rooted in nature.',
     poster: 'assets/img/film/documentary.jpg', file: 'assets/video/documentary.mp4',
   },
   {
-    kind: 'crew', id: 'doobie', title: 'DOOBIE!', when: 'April 2025', role: 'Sound', credit: 'Director: Dean Williams', creditName: 'Dean Williams', creditUrl: 'https://www.instagram.com/deanmw_/', creditSite: 'Instagram',
+    kind: 'crew', id: 'doobie', title: 'DOOBIE!', when: 'April 2025', role: 'Sound Recordist', credit: 'Director: Dean Williams', creditName: 'Dean Williams', creditUrl: 'https://www.instagram.com/deanmw_/', creditSite: 'Instagram',
     line: 'A college freshman joins his dream a cappella group, only to discover that becoming part of the brotherhood comes with a bizarre and terrifying initiation ritual.',
     poster: 'https://img.youtube.com/vi/BMt6G8UIDPE/hqdefault.jpg', youtube: 'BMt6G8UIDPE',
   },
   {
-    kind: 'crew', id: 'the-locked-room', title: 'The Locked Room', when: 'March 2025', role: 'Sound', credit: 'Director: Shaquana Tucker',
-    line: 'An aspiring content creator signs her dream partnership deal, only to discover the dark side of online fame and the true cost of success.',
+    kind: 'crew', id: 'the-locked-room', title: 'The Locked Room', when: 'March 2025', role: 'Sound Recordist', credit: 'Director: Shaquana Tucker',
+    line: 'An aspiring content creator lands her dream brand partnership, only to discover the dark side of online fame and the true cost of success.',
     poster: 'assets/img/film/the-locked-room.jpg', file: 'assets/video/the-locked-room.mp4',
   },
   {
     kind: 'crew', id: 'beyond-the-hill', title: 'Beyond the Hill', when: 'March 2025', role: 'Producer', credit: 'Director: Yasmine Tiana Goring', creditName: 'Yasmine Tiana Goring', creditUrl: 'https://www.youtube.com/@yasminetiana', creditSite: 'YouTube',
-    line: 'A student-run show taking Syracuse University students beyond campus and into the city they live in.',
+    line: 'A student-led series that takes Syracuse University students beyond campus to explore the people, local businesses, culture, and challenges shaping the greater Syracuse community.',
     poster: 'assets/img/film/beyond-the-hill.jpg', file: 'assets/video/beyond-the-hill.mp4',
   },
   {
-    kind: 'crew', id: 'im-not-ready', title: 'I’m Not Ready', when: 'December 2024', role: 'Assistant Camera, Grips', credit: 'Writer & Director: Julia Paperny', creditName: 'Julia Paperny', creditUrl: 'https://www.linkedin.com/in/juliapaperny/', creditSite: 'LinkedIn',
-    line: 'In a world where children are assigned to their parents, Lyra discovers an unassigned child hiding in her building and unexpectedly grows to care for him.',
-    meta: 'Science fiction, drama · Sony FX6, Canon CN-E lenses',
+    kind: 'crew', id: 'im-not-ready', title: 'I’m Not Ready', when: 'December 2024', role: 'Assistant Camera · Grip', credit: 'Writer & Director: Julia Paperny', creditName: 'Julia Paperny', creditUrl: 'https://www.linkedin.com/in/juliapaperny/', creditSite: 'LinkedIn',
+    line: 'In a world where children are assigned to families, Lyra discovers an unassigned child hiding in her building and unexpectedly grows attached to him.',
+    shot: 'Shot on Sony FX6 with Canon CN-E lenses',
     poster: 'assets/img/film/im-not-ready.jpg', file: 'assets/video/im-not-ready.mp4',
   },
   {
-    kind: 'crew', id: 'last-stop', title: 'Last Stop', when: 'November 2024', role: 'Script Supervisor, Production Assistant', credit: 'Director: Giavanna J. Williams', creditName: 'Giavanna J. Williams', creditUrl: 'https://www.backstage.com/tal/giavanna-williams', creditSite: 'Backstage',
-    line: 'A young woman’s Thanksgiving bus trip turns into a nightmare when a series of unsettling encounters reveals a sinister human trafficking operation.',
+    kind: 'crew', id: 'last-stop', title: 'Last Stop', when: 'November 2024', role: 'Script Supervisor · Production Assistant', credit: 'Director: Giavanna J. Williams', creditName: 'Giavanna J. Williams', creditUrl: 'https://www.backstage.com/tal/giavanna-williams', creditSite: 'Backstage',
+    line: 'A young woman’s Thanksgiving bus trip turns into a nightmare as a series of unsettling encounters reveals a sinister human-trafficking operation.',
     // cover: the frame with the SOHO International Film Festival 2026 Official Selection laurel (from her folder)
     poster: 'assets/img/film/last-stop.jpg', file: 'assets/video/last-stop.mp4',
   },
   {
-    kind: 'crew', id: 'hidden-face', title: 'Hidden Face', when: 'November 2024', role: 'Producer Assistant', credit: 'Writer/Director: Jennifer Huang', creditName: 'Jennifer Huang', creditUrl: 'https://www.instagram.com/jennifer_huang02/', creditSite: 'Instagram',
-    line: 'After being judged for her passion for cosplay, a young woman learns to embrace her true self through an unexpected friendship with her new roommate.',
-    meta: 'Sony A7S III, Rokinon Xeen cine lenses',
+    kind: 'crew', id: 'hidden-face', title: 'Hidden Face', when: 'November 2024', role: 'Assistant Producer', credit: 'Writer/Director: Jennifer Huang', creditName: 'Jennifer Huang', creditUrl: 'https://www.instagram.com/jennifer_huang02/', creditSite: 'Instagram',
+    line: 'After being judged for her passion for cosplay, a young woman begins to embrace her true self through an unexpected friendship with her new roommate.',
+    shot: 'Shot on Sony A7S III with Rokinon XEEN cine lenses',
     poster: 'assets/img/film/hidden-face.jpg', file: null,
     stills: ['assets/img/film/hidden-face-1.jpg', 'assets/img/film/hidden-face-2.jpg', 'assets/img/film/hidden-face-3.jpg', 'assets/img/film/hidden-face-4.jpg', 'assets/img/film/hidden-face-5.jpg', 'assets/img/film/hidden-face-6.jpg'],
   },
   {
-    kind: 'crew', id: 'when-stars-align', title: 'When Stars Align', when: 'October 2024', role: 'BTS / 2nd AC', credit: 'Director: Yunqi (Winky) Ouyang', creditName: 'Yunqi (Winky) Ouyang', creditUrl: 'https://www.linkedin.com/in/yunqi-ouyang-138239179/', creditSite: 'LinkedIn',
-    line: 'A deaf young woman and a blind young man form an unexpected connection, discovering that understanding and love can transcend words, sight, and sound.',
+    kind: 'crew', id: 'when-stars-align', title: 'When Stars Align', when: 'October 2024', role: 'Behind-the-Scenes Photographer · 2nd AC', credit: 'Director: Yunqi (Winky) Ouyang', creditName: 'Yunqi (Winky) Ouyang', creditUrl: 'https://www.linkedin.com/in/yunqi-ouyang-138239179/', creditSite: 'LinkedIn',
+    line: 'A deaf young woman and a blind young man form an unexpected connection, discovering that love and understanding can transcend words, sight, and sound.',
     poster: 'assets/img/film/when-stars-align.jpg', file: 'assets/video/when-stars-align.mp4',
   },
 ];
@@ -359,13 +883,24 @@ export const LINKS = {
 
 // groups of Work tiles that "Show these projects" can filter to (index.html?focus=…#work)
 export const FOCUS = {
-  'ai': { label: 'AI', ids: ['bosch', 'adv208', 'waic', 'berkeley'] },
+  'ai': { label: 'AI', line: 'Applying AI at work and in creative production', ids: ['bosch', 'adv208', 'waic', 'berkeley'] },
   'ai-work': { label: 'AI at work', ids: ['bosch'] },
   'ai-creative': { label: 'AI in creative work', ids: ['adv208'] },
   'ai-events': { label: 'AI events & communities', ids: ['waic', 'berkeley'] },
   'campaign': { label: 'Campaigns', ids: ['adv307', 'nys-baroque'] },
   'together': { label: 'Bringing people together', ids: ['nhisa', 'waic', 'berkeley', 'tedx'] },
   'create': { label: 'Things she makes', ids: ['nys-baroque', 'adv208'] },
+  'advertising': { label: 'Advertising & Campaigns', line: 'Strategy and creative for brands', ids: ['adv307', 'nys-baroque', 'adv208'] },
+  'leadership': { label: 'Leadership & Community', line: 'Organizations and events I helped build', ids: ['nhisa', 'waic', 'berkeley', 'tedx'] },
+  'creative': { label: 'Creative', line: 'Films and visual concepts', ids: ['nys-baroque', 'adv208'] },
+};
+// the Work menu: these four, in this order
+export const WORK_MENU = ['ai', 'advertising', 'leadership', 'creative'];
+// the role a project card shows: exactly the Role on its case page (the line stands in while that role is a placeholder)
+export const roleOf = (p) => {
+  let r = ((p.case && p.case.meta) || []).find(([k]) => k === 'Role')?.[1] || p.role;
+  if (r && typeof r === 'object' && !Array.isArray(r)) r = r.t; // { t, note }: the role itself, without its note
+  return typeof r === 'string' && r && !r.startsWith('[') ? r : p.line;
 };
 
 export const GUIDE = {
@@ -418,7 +953,7 @@ export const GUIDE = {
           { id: 'ai-work', q: 'AI at work', focus: 'ai-work', projects: ['bosch'],
             a: 'At Bosch, as an AI & Automation intern: five AI projects, from feasibility reviews to automation and a team survey.' },
           { id: 'ai-creative', q: 'AI in creative work', focus: 'ai-creative', projects: ['adv208'],
-            a: 'In two classes, she wrote and storyboarded campaigns with AI: a Jollibee film made with AI image, video and voice tools, and spots for Claude and Dove.' },
+            a: 'In two classes, she wrote and storyboarded campaigns with AI: a Jollibee film made with AI image, video and voice tools, and four spots for Claude.' },
           { id: 'ai-events', q: 'AI events & communities', focus: 'ai-events', projects: ['waic', 'berkeley'],
             a: 'She helped run two events where the AI world meets: WAIC UP! Night in Shanghai, as event manager, and the AI Investment Summit at UC Berkeley, as marketing lead.' },
         ],
@@ -433,7 +968,7 @@ export const GUIDE = {
       },
       {
         id: 'create', q: 'What does she create?', focus: 'create', projects: ['nys-baroque', 'adv208'],
-        a: 'Videos, films and photographs: a promo video for NYS Baroque, campaigns made with AI, her own short films, student films she worked on, and her photography.',
+        a: 'Videos, films and photographs: a promo video for NYS Baroque, ad creative made with AI, her own short films, student films she worked on, and her photography.',
         links: [
           { label: 'Her films', href: 'photo-film.html#filmTitle' },
           { label: 'Her photography', href: 'photos.html' },

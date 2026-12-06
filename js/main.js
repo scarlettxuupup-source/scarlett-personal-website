@@ -1,7 +1,7 @@
-import { PROJECTS, FOCUS, PHOTOS, FILMS, PREVIEW } from './content.js';
+import { PROJECTS, FOCUS, WORK_MENU, roleOf, PHOTOS, FILMS, PREVIEW } from './content.js';
 import { openFilm } from './lightbox.js';
 import { DotField, sampleText, sampleImage } from './dots.js';
-import { initChrome } from './chrome.js';
+import { initChrome, fullName } from './chrome.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -17,8 +17,8 @@ const { nova } = initChrome();
 const grid = $('#grid');
 grid.innerHTML = PROJECTS.map((p, i) => `
   <a class="tile fade" href="case.html?p=${p.id}" data-p="${i}" data-d="${i % 4}">
-    <span class="tile-media"><span class="tile-bg" aria-hidden="true"></span><img alt="" decoding="async"><span class="tile-name">${esc(p.name)}</span></span>
-    <span class="tile-line">${esc(p.line)}</span>
+    <span class="tile-media"><span class="tile-bg" aria-hidden="true"></span><img alt="" decoding="async"><span class="tile-name">${esc(p.name)}</span>${p.full ? `<span class="tile-full">${fullName(p.full)}</span>` : ''}</span>
+    <span class="tile-line">${esc(roleOf(p))}</span>
   </a>`).join('');
 const tiles = [...grid.querySelectorAll('.tile')];
 const tileImgs = tiles.map((t) => t.querySelector('img'));
@@ -96,29 +96,39 @@ if (pfRow) {
   pfRow.querySelector('.pfp-film')?.addEventListener('click', () => openFilm(film));
 }
 
-// ───────── Work filter (from Nova's "Show these projects"): index.html?focus=ai-work#work ─────────
-const bar = document.createElement('div');
-bar.className = 'focus-bar';
-bar.hidden = true;
-bar.innerHTML = '<span>Showing <b class="focus-name"></b></span><button class="focus-all">All work</button>';
-grid.before(bar);
+// ───────── Work filter: a small menu under the Work heading (All work, or one category), also set by Nova's
+// "Show these projects" and by index.html?focus=…#work ─────────
+const wf = $('#workFilter');
+const caret = '<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>';
+wf.innerHTML = `
+  <button class="wf-btn" type="button" aria-haspopup="true" aria-expanded="false"><span class="wf-label">All work</span>${caret}</button>
+  <div class="wf-menu" role="menu" aria-label="Show work by category">${['', ...WORK_MENU].map((k) => `
+    <button type="button" role="menuitemradio" aria-checked="${k ? 'false' : 'true'}" data-k="${k}"><span class="dd-name">${k ? esc(FOCUS[k].label) : 'All work'}</span>${k ? `<span class="dd-line">${esc(FOCUS[k].line)}</span>` : ''}</button>`).join('')}
+  </div>`;
+const wfBtn = wf.querySelector('.wf-btn');
+const setWf = (v) => { wf.classList.toggle('open', v); wfBtn.setAttribute('aria-expanded', v); };
+wfBtn.addEventListener('click', () => setWf(!wf.classList.contains('open')));
+document.addEventListener('click', (e) => { if (!wf.contains(e.target)) setWf(false); });
+wf.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setWf(false); wfBtn.focus(); } });
 function applyFocus(key) {
   const f = FOCUS[key];
   tiles.forEach((t, i) => { t.hidden = !!f && !f.ids.includes(PROJECTS[i].id); });
-  bar.hidden = !f;
-  if (f) bar.querySelector('.focus-name').textContent = f.label;
+  wf.querySelector('.wf-label').textContent = f ? f.label : 'All work';
+  wf.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.k || null) === (f ? key : null))));
   if (tiles[active] && tiles[active].hidden) setActive(-1);
 }
+wf.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.k;
+  history.pushState(null, '', k ? `${location.pathname}?focus=${encodeURIComponent(k)}#work` : `${location.pathname}#work`);
+  applyFocus(k || null);
+  setWf(false);
+}));
 const focusFromURL = () => new URLSearchParams(location.search).get('focus');
 applyFocus(focusFromURL());
 addEventListener('nova:focus', (e) => {
   history.pushState(null, '', `${location.pathname}?focus=${encodeURIComponent(e.detail)}#work`);
   applyFocus(e.detail);
   $('#work').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-});
-bar.querySelector('.focus-all').addEventListener('click', () => {
-  history.pushState(null, '', `${location.pathname}#work`);
-  applyFocus(null);
 });
 addEventListener('popstate', () => applyFocus(focusFromURL()));
 

@@ -55,7 +55,8 @@ export function openFilm(f) {
   else if (f.vimeo) media = `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(f.vimeo)}?autoplay=1&dnt=1" title="${esc(f.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
   else media = `<video src="${encodeURI(f.file)}" ${f.poster ? `poster="${esc(f.poster)}"` : ''} controls autoplay playsinline></video>`;
   stage.innerHTML = `<div class="lb-video">${media}</div>`;
-  cap.innerHTML = `<span class="lb-t">${esc(f.title)}</span><span>${esc(f.role)} · ${esc(f.when)}</span>`;
+  // title and credits on one line, the film's one-line intro beneath them
+  cap.innerHTML = `<span class="lb-t">${esc(f.title)}</span><span>${esc(f.role)} — ${esc(f.when)}</span>${f.line ? `<span class="lb-line">${esc(f.line)}</span>` : ''}`;
 }
 
 export function openPhotos(list, i) {

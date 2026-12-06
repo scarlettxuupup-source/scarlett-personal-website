@@ -1,9 +1,13 @@
 // Shared page chrome: header (logo, name, nav, Work dropdown), mobile menu, letter-roll hovers, and Nova.
-import { PROJECTS, LINKS } from './content.js';
+import { LINKS, PROJECTS, roleOf } from './content.js';
 import { Nova } from './nova.js';
 import { NovaGuide } from './nova-guide.js';
+import { crystalS } from './logo-crystal.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// a project's full name: [brackets] mark the letters that make its short name, which are lit (<b>)
+export const fullName = (s) => esc(s).replace(/\[([^\]]+)\]/g, '<b>$1</b>');
+export const plainName = (s) => s.replace(/[[\]]/g, '');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Scarlett's mark: 徐 written with rounded strokes, an S woven through it.
@@ -53,7 +57,7 @@ export function initChrome({ home = '' } = {}) {
       <div class="has-menu">
         <a class="nav-link" href="${home}#work" aria-haspopup="true" aria-expanded="false"><span class="roll">Work</span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></a>
         <div class="dropdown" role="menu" aria-label="Work">
-          ${PROJECTS.map((p) => `<a href="case.html?p=${p.id}" role="menuitem"><span class="dd-name">${esc(p.name)}</span><span class="dd-line">${esc(p.line)}</span></a>`).join('')}
+          ${PROJECTS.map((p) => `<a href="case.html?p=${p.id}" role="menuitem"><span class="dd-name">${esc(p.name)}</span><span class="dd-line">${esc(roleOf(p))}</span></a>`).join('')}
         </div>
       </div>
       <a class="nav-link" href="${home}#about"><span class="roll">About</span></a>
@@ -78,12 +82,12 @@ export function initChrome({ home = '' } = {}) {
     { duration: dur, delay, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'backwards' },
   );
   if (!reduced) STROKE_ORDER.forEach(([k, d, dur]) => draw(paths[k], 300 + d, dur));
-  let busy = false;
-  head.querySelector('.mark').addEventListener('mouseenter', () => {
-    if (reduced || busy) return;
-    busy = true;
-    draw(paths[3], 0, 900).finished.then(() => (busy = false));
-  });
+  // hover: the S is rewritten, then golden starlight flows through it (logo-crystal.js);
+  // the strokes after the S in the SVG (4–8) are drawn over it, and stay over its light
+  const crystal = crystalS(paths[3], { reduced, rewrite: () => draw(paths[3], 0, 900), over: paths.slice(4) });
+  const mark = head.querySelector('.mark');
+  mark.addEventListener('pointerenter', (e) => crystal.enter(e.pointerType));
+  mark.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') crystal.leave(); });
 
   // Work dropdown: opens on hover (CSS); on touch, the first tap opens it instead of jumping
   const nav = head.querySelector('.site-nav');
@@ -95,7 +99,17 @@ export function initChrome({ home = '' } = {}) {
   workLink.addEventListener('click', (e) => {
     if (matchMedia('(hover: none)').matches && !item.classList.contains('open')) { e.preventDefault(); setOpen(true); }
   });
-  item.querySelectorAll('.dropdown a').forEach((a) => a.addEventListener('click', () => { setOpen(false); a.blur(); }));
+  item.querySelectorAll('.dropdown a').forEach((a) => a.addEventListener('click', (e) => {
+    setOpen(false); a.blur();
+    // on the home page, filter the Work grid in place instead of reloading the page
+    if (home) return;
+    e.preventDefault();
+    const k = a.dataset.focus;
+    if (k) { dispatchEvent(new CustomEvent('nova:focus', { detail: k })); return; }
+    history.pushState(null, '', `${location.pathname}#work`);
+    dispatchEvent(new PopStateEvent('popstate'));
+    document.getElementById('work')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  }));
   document.addEventListener('click', (e) => { if (!item.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setOpen(false); setMenu(false); } });
 

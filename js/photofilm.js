@@ -24,7 +24,8 @@ const openPhoto = (p) => {
 };
 
 // ───────── Films: one run of cards. Her own films first, then the student short films.
-// Each card: the picture (it plays, with a triangle), then title, role, director (linked when we have it), date.
+// Each film: the picture large on the left (it plays, with a triangle); on the right its title, one-line intro,
+// roles, director (linked when we have it), camera notes and date.
 const filmsEl = $('#films');
 if (filmsEl) {
   const list = [...FILMS.filter((f) => f.kind === 'own'), ...FILMS.filter((f) => f.kind === 'crew')];
@@ -40,10 +41,14 @@ if (filmsEl) {
     const media = `${f.poster ? `<img src="${esc(f.poster)}" alt="" loading="lazy">` : ''}${act === 'play' ? TRI : ''}`;
     return `<div class="film fade" data-d="${k % 3}">
       ${act ? `<button class="film-media" data-film="${f.id}" aria-label="${esc(label)}">${media}</button>` : `<span class="film-media${f.poster ? '' : ' ph'}">${media}</span>`}
-      <span class="film-t">${esc(f.title)}</span>
-      <span class="film-r">Role: ${fill(f.role)}</span>
-      ${creditHTML(f)}
-      <span class="film-d">${fill(f.when)}</span>
+      <div class="film-body">
+        <span class="film-t">${esc(f.title)}</span>
+        ${f.line ? `<span class="film-l">${fill(f.line)}</span>` : ''}
+        <span class="film-r film-role">${fill(f.role)}</span>
+        ${creditHTML(f)}
+        ${f.shot ? `<span class="film-s">${fill(f.shot)}</span>` : ''}
+        <span class="film-d">${fill(f.when)}</span>
+      </div>
     </div>`;
   }).join('');
   filmsEl.querySelectorAll('[data-film]').forEach((el) => {

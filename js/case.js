@@ -1,6 +1,6 @@
 import { PROJECTS, FILMS } from './content.js';
 import { DotField, sampleImage } from './dots.js';
-import { initChrome } from './chrome.js';
+import { initChrome, fullName, plainName } from './chrome.js';
 import { openPhotos } from './lightbox.js';
 
 initChrome({ home: 'index.html' });
@@ -9,7 +9,9 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // text in [brackets] is a note to Scarlett: show it muted so it is easy to spot and replace
-const fill = (s) => esc(s).replace(/\[([^\]]+)\]/g, '<span class="todo">[$1]</span>');
+const fill = (s) => esc(s)
+  .replace(/\{([^|{}]+)\|([^{}\s]+)\}/g, '<a class="c-inline" href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\[([^\]]+)\]/g, '<span class="todo">[$1]</span>');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const id = new URLSearchParams(location.search).get('p') || PROJECTS[0].id;
@@ -19,7 +21,7 @@ const next = PROJECTS[(i + 1) % PROJECTS.length];
 document.title = `${p.title} — Scarlett Xu`;
 
 const c = p.case || {
-  meta: [['Role', p.role], ['Team', '[Team]'], ['When', p.year], ['What', p.line]],
+  meta: [['Role', p.role], ['When', p.year], ['Where', p.where || '[Where]'], ['My Part', p.part || '[What you did]']],
   sections: [
     ['Background', '[What was the situation, and what was the brief or the problem?]'],
     ['My part', `${p.role}. [What exactly did you own?]`],
@@ -41,10 +43,10 @@ const slotA = Math.min(1, last), slotB = Math.min(3, last);
 const base = `assets/img/work/${p.id}/`;
 const yt = (id) => `https://www.youtube.com/watch?v=${id}`;
 const moduleHTML = (m, mi) => {
-  const head = `<div class="c-mod-head fade"><h2 class="label">${esc(m.label)}</h2>${m.text ? `<p class="c-mod-text">${fill(m.text)}</p>` : ''}</div>`;
+  const head = !(m.label || m.title || m.text) ? '' : `<div class="c-mod-head fade"><h2 class="label">${esc(m.label || '')}</h2><div>${m.title ? `<h3 class="c-mod-title">${esc(m.title)}</h3>` : ''}${m.text ? `<p class="c-mod-text">${fill(m.text)}</p>` : ''}${m.headNote ? `<p class="c-mod-note">${fill(m.headNote)}</p>` : ''}</div></div>`;
   // each talk: the video first (its real thumbnail; it plays here on click), then the title, the speaker, one line about them
   if (m.kind === 'talks') return `
-    <section class="c-mod c-talks">${head}
+    <section class="c-mod c-talks"${m.id ? ` id="${esc(m.id)}"` : ''}>${head}
       <ol class="c-talk-list">${m.talks.map((t, k) => `
         <li class="c-talk fade">
           <div class="c-talk-video" data-m="${mi}" data-k="${k}">
@@ -66,6 +68,168 @@ const moduleHTML = (m, mi) => {
         </li>`).join('')}
       </ol>
     </section>`;
+  // a section in the middle of the modules (same look as the page's sections): label and photo left, text right
+  if (m.kind === 'sec') return `<section class="c-mod c-mod-sec">${secHTML(m, `data-mp="${mi}"`)}</section>`;
+  // numbered cards in a row, and a closing line (the challenge)
+  if (m.kind === 'cards') return `
+    <section class="c-mod c-cards-mod">${head}
+      <ol class="c-cards fade">${m.items.map(([h, t], k) => `<li class="c-card"><span class="c-card-n">${String(k + 1).padStart(2, '0')}</span><h4 class="c-card-t">${esc(h)}</h4><p>${fill(t)}</p></li>`).join('')}</ol>
+      ${m.close ? `<p class="c-cards-close fade">${fill(m.close)}</p>` : ''}
+    </section>`;
+  // a process in steps (the same row as a film's workflow), then the channels it runs on
+  if (m.kind === 'flow') return `
+    <section class="c-mod c-flow-mod">${head}
+      <ol class="c-steps fade">${m.steps.map(([h, t], k) => `<li><span class="c-step-n">${k + 1}</span><p class="c-step-tool">${esc(h)}</p><p class="c-step-t">${fill(t)}</p></li>`).join('')}</ol>
+      ${m.channels ? `<div class="c-chips fade"><span class="label">${esc(m.chipsLabel || 'Channels')}</span>${m.channels.map((ch) => `<span class="c-chip">${esc(ch)}</span>`).join('')}</div>` : ''}
+    </section>`;
+  // a small table recreated from a tracker (no contacts), with its legend and a note
+  if (m.kind === 'tracker') return `
+    <section class="c-mod c-tracker-mod">${head}
+      <div class="c-tracker-wrap fade"><table class="c-tracker">
+        <thead><tr>${m.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${m.rows.map((r) => `<tr>${r.map((v, j) => j === 0 ? `<th scope="row">${esc(v)}</th>` : j === r.length - 1 ? `<td><span class="c-status ${v === 'Complete' ? 'ok' : 'wip'}">${esc(v)}</span></td>` : `<td class="${{ '✓': 'is-done', '◷': 'is-wait', '✕': 'is-no' }[v] || 'is-none'}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+      <p class="c-tracker-legend fade">${esc(m.legend)}</p>
+      ${m.note ? `<p class="c-note fade">${fill(m.note)}</p>` : ''}
+    </section>`;
+  // weeks in a row: when, the phase, its milestones (a check for the ones recorded as done)
+  if (m.kind === 'timeline') return `
+    <section class="c-mod c-timeline-mod">${head}
+      <ol class="c-timeline fade">${m.weeks.map((w) => `<li><p class="c-tl-when">${esc(w.when)}</p><h4 class="c-tl-what">${esc(w.what)}</h4><ul>${w.items.map(([t, done]) => `<li class="${done ? 'done' : ''}">${esc(t)}</li>`).join('')}</ul></li>`).join('')}</ol>
+    </section>`;
+  // a few figures, each with what it counts and where it comes from, and a note on sources
+  if (m.kind === 'metrics') return `
+    <section class="c-mod c-metrics-mod">${head}
+      <dl class="c-metrics fade" style="--n:${m.items.length}">${m.items.map(([v, k, src]) => `<div class="c-metric"><dd class="c-metric-v">${esc(v)}</dd><dt class="c-metric-k">${esc(k)}</dt>${src ? `<dd class="c-metric-src">${esc(src)}</dd>` : ''}</div>`).join('')}</dl>
+      ${m.note ? `<p class="c-note fade">${fill(m.note)}</p>` : ''}
+    </section>`;
+  // external links: platform, what it is, opens in a new tab. In groups (each with a small label) when given groups;
+  // a fourth field lists where the same article also ran.
+  if (m.kind === 'links') {
+    const list = (items) => `<ul class="c-links fade">${items.map(([plat, what, url, also]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener"><span class="c-link-plat">${esc(plat)}</span><span class="c-link-what">${esc(what)}</span><span class="c-link-arr" aria-hidden="true">↗</span></a>${also ? `<p class="c-link-also">Also published by ${also.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>` : ''}</li>`).join('')}</ul>`;
+    return `
+    <section class="c-mod c-links-mod">${head}
+      ${m.groups ? m.groups.map((g) => `<h3 class="label c-links-group fade">${esc(g.label)}</h3>${list(g.items)}`).join('') : list(m.items)}
+    </section>`;
+  }
+  // films that play here on click (YouTube), two side by side, and where they come from
+  if (m.kind === 'videos') return `
+    <section class="c-mod c-videos-mod">${head}
+      <div class="c-vids">${m.items.map(([vid, t], k) => `
+        <figure class="c-vid fade">
+          <div class="c-talk-video" data-m="${mi}" data-k="${k}">
+            <button class="c-talk-play" aria-label="${esc(`Play: ${t}`)}">
+              <img src="https://i.ytimg.com/vi/${vid}/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${vid}/hqdefault.jpg'">
+              <span class="c-talk-btn" aria-hidden="true"></span>
+            </button>
+          </div>
+          <figcaption>${esc(t)}</figcaption>
+        </figure>`).join('')}
+      </div>
+      ${m.source ? `<a class="c-vid-src fade" href="${esc(m.source[1])}" target="_blank" rel="noopener">${esc(m.source[0])} <span aria-hidden="true">↗</span></a>` : ''}
+    </section>`;
+  // working files, simplified: the run of show, the materials list zone by zone, the volunteer team
+  if (m.kind === 'workfiles') {
+    const r = m.rundown, mt = m.materials, tm = m.team;
+    return `
+    <section class="c-mod c-work-mod">${head}
+      <div class="wk-grid fade">
+        <article class="wk-card">
+          <header><h3>${esc(r.title)}</h3><p>${esc(r.sub)}</p></header>
+          <ol class="wk-rows">${r.rows.map(([tme, what]) => `<li><span>${esc(tme)}</span><b>${esc(what)}</b></li>`).join('')}</ol>
+          <ol class="wk-miles">${r.milestones.map(([d, what]) => `<li><span>${esc(d)}</span>${esc(what)}</li>`).join('')}</ol>
+        </article>
+        <article class="wk-card">
+          <header><h3>${esc(mt.title)}</h3><p>${esc(mt.sub)}</p></header>
+          <dl class="wk-zones">${mt.zones.map(([z, items]) => `<div><dt>${esc(z)}</dt><dd>${items.map(([n, q]) => `<span>${esc(n)}${q ? ` <em>×${q}</em>` : ''}</span>`).join('')}</dd></div>`).join('')}</dl>
+        </article>
+        <article class="wk-card wk-team">
+          ${photoHTML(tm.photo, `data-mp="${mi}"`, 'wk-photo')}
+          <header><h3>${esc(tm.title)}</h3><p>${esc(tm.sub)}</p></header>
+          <p class="wk-text">${fill(tm.text)}</p>
+        </article>
+      </div>
+    </section>`;
+  }
+  // community distribution: three figures, the steps, and six channels that each open an archive (see openArchive)
+  if (m.kind === 'distribution') return `
+    <section class="c-mod c-dist-mod">${head}
+      <dl class="c-dist-metrics fade" style="--n:${m.metrics.length}">${m.metrics.map(([v, k]) => `<div><dd>${esc(v)}</dd><dt>${esc(k)}</dt></div>`).join('')}</dl>
+      ${m.steps ? `<ol class="c-steps c-dist-steps fade">${m.steps.map(([h, t], k) => `<li><span class="c-step-n">${k + 1}</span><p class="c-step-tool">${esc(h)}</p><p class="c-step-t">${fill(t)}</p></li>`).join('')}</ol>` : ''}
+      <div class="c-chan-head fade"><h3 class="label">Channels</h3>${m.channelsNote ? `<p>${esc(m.channelsNote)}</p>` : ''}</div>
+      <ul class="c-chans fade">${m.channels.map((ch, k) => `
+        <li><button class="c-chan" data-m="${mi}" data-c="${k}" aria-haspopup="dialog" aria-label="${esc(`${ch.name}: open the archive`)}">
+          <span class="c-chan-icon" aria-hidden="true">${iconHTML(ch.icon)}</span>
+          <span class="c-chan-text"><span class="c-chan-name">${esc(ch.name)}</span><span class="c-chan-sub">${esc(ch.sub)}</span></span>
+          <span class="c-chan-tag">${esc(ch.tag)}</span>
+          <span class="c-chan-arr" aria-hidden="true">→</span>
+        </button></li>`).join('')}
+      </ul>
+    </section>`;
+  if (m.kind === 'gallery') return `
+    <section class="c-mod c-gallery-mod">${head}
+      ${m.rows.map((r, ri) => r.layout === 'strip' ? `
+        <div class="c-strip-group c-gal-strip">
+          <div class="c-strip-head fade">
+            <h3 class="label">${esc(r.label)}</h3><span class="c-strip-count">${r.photos.length}</span>
+            <span class="c-strip-nav"><button class="c-strip-go" data-dir="-1" aria-label="Scroll back">←</button><button class="c-strip-go" data-dir="1" aria-label="Scroll for more">→</button></span>
+          </div>
+          <div class="c-strip fade" tabindex="0" aria-label="${esc(`${r.label}: scroll sideways for more`)}">${r.photos.map(([n, w, h, alt], k) => `<button class="c-strip-item c-gal-btn" data-m="${mi}" data-r="${ri}" data-k="${k}" style="--a:${(w / h).toFixed(4)}" aria-label="${esc(`Open: ${alt}`)}"><img src="${base}thumbs/${n}.jpg" alt="${esc(alt)}" loading="lazy"></button>`).join('')}</div>
+        </div>` : `
+        ${r.label ? `<h3 class="label c-gal-row-label fade">${esc(r.label)}</h3>` : ''}
+        <div class="c-pgrid c-gal-row ${r.layout || 'pairs'} fade">${r.photos.map(([n, w, h, alt], k) => `
+          <figure style="--a:${(w / h).toFixed(4)}"><button class="c-pbtn c-gal-btn" data-m="${mi}" data-r="${ri}" data-k="${k}" aria-label="${esc(`Open: ${alt}`)}"><img src="${base}${r.layout === 'stack' ? '' : 'thumbs/'}${n}.jpg" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy"></button><figcaption>${fill(alt)}</figcaption></figure>`).join('')}
+        </div>`).join('')}
+    </section>`;
+  if (m.kind === 'stages') return `
+    <section class="c-mod c-stages-mod">${head}
+      <div class="c-stages">${m.items.map((it, k) => `
+        <article class="c-stage fade">
+          <p class="label">${esc(it.when)}</p>
+          <h3 class="c-stage-t">${esc(it.title)}</h3>
+          ${photoHTML(it.photo, `data-m="${mi}" data-k="${k}"`, 'c-stage-photo')}
+          <p class="c-stage-text">${fill(it.text)}</p>
+          ${it.link ? `<a class="c-stage-link" href="${esc(it.link[1])}">${esc(it.link[0])} <span aria-hidden="true">↓</span></a>` : ''}
+        </article>`).join('')}
+      </div>
+    </section>`;
+  // NHISA: the one strategy diagram, her four areas of work, and a closing line
+  if (m.kind === 'strategy') return strategyHTML(m, head);
+  if (m.kind === 'areas') return `
+    <section class="c-mod c-areas-mod">${head}
+      <ol class="ar-list fade" style="--n:${m.items.length}">${m.items.map(([t, d], k) => `<li><span class="ar-n">${String(k + 1).padStart(2, '0')}</span><h3>${esc(t)}</h3><p>${fill(d)}</p></li>`).join('')}</ol>
+    </section>`;
+  // Bosch: each program as a row (number and name left; the problem, her part and the method as a line of steps right)
+  if (m.kind === 'programs') return `
+    <section class="c-mod c-prog-mod">${head}
+      <ol class="pg-list">${m.items.map((it, k) => `
+        <li class="pg fade">
+          <div class="pg-side"><span class="pg-n">${String(k + 1).padStart(2, '0')}</span><h3>${esc(it.name)}</h3></div>
+          <div class="pg-body">
+            <p class="pg-problem">${fill(it.problem)}</p>
+            <p class="pg-part">${fill(it.part)}</p>
+            <ol class="pg-steps" aria-label="The method">${it.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+            ${progFig(it.fig)}
+          </div>
+        </li>`).join('')}
+      </ol>
+    </section>`;
+  // a maturity ladder: levels rising like stairs, each with its one-line definition
+  if (m.kind === 'ladder') return `
+    <section class="c-mod c-ladder-mod">${head}
+      <div class="ld fade"><span aria-hidden="true"></span>
+        <ol class="ld-list">${m.levels.map(([t, d], k) => `<li style="--i:${k}"><span class="ld-n">${k + 1}</span><div><h3>${esc(t)}</h3><p>${fill(d)}</p></div></li>`).join('')}</ol>
+      </div>
+    </section>`;
+  // a short practical guide in large type, numbered, one line beneath each step
+  if (m.kind === 'bigsteps') return `
+    <section class="c-mod c-big-mod">${head}
+      <div class="bs fade"><span aria-hidden="true"></span>
+        <ol class="bs-list">${m.steps.map(([t, d], k) => `<li><span class="bs-n">${k + 1}</span><h3>${esc(t)}</h3><p>${fill(d)}</p></li>`).join('')}</ol>
+      </div>
+    </section>`;
+  if (m.kind === 'closing') return `
+    <section class="c-mod c-closing-mod"><div class="c-closing fade"><span aria-hidden="true"></span><p>${fill(m.text)}</p></div></section>`;
   if (m.kind === 'photos') return `
     <section class="c-mod c-photos">${head}
       <div class="c-pgrid ${m.layout || 'pairs'}">${m.photos.map(([n, w, h, alt], k) => `
@@ -74,6 +238,124 @@ const moduleHTML = (m, mi) => {
     </section>`;
   return '';
 };
+
+// channel icons: a brand file in assets/img/icons/, or a plain line icon for what isn't a brand (email, groups)
+const LINE_ICONS = {
+  email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>',
+  groups: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 5.5h10a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 14 14H8.5L5 17v-3H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5Z"/><path d="M15.5 9H20a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5h-1V20l-3-2.5h-4.5A1.5 1.5 0 0 1 10 16v-2"/></svg>',
+};
+const iconHTML = (ic) => LINE_ICONS[ic] || `<img src="assets/img/icons/${esc(ic)}" alt="" width="22" height="22">`;
+
+// a section: label (and its photo) on the left; an optional title, paragraphs, a list and a link on the right.
+// data tells the photo's click handler where the section lives (data-s for page sections, data-mp for modules).
+const secHTML = (sc, data, lead = false) => `
+  <div class="c-sec fade">
+    ${sc.photo ? `<div class="c-sec-side"><h2 class="label">${esc(sc.h)}</h2>${photoHTML(sc.photo, data, 'c-sec-photo')}</div>` : `<h2 class="label">${esc(sc.h)}</h2>`}
+    <div class="c-sec-body">
+      ${sc.title ? `<h3 class="c-sec-title">${esc(sc.title)}</h3>` : ''}
+      ${sc.p.map((t, j) => `<p ${lead && j === 0 ? 'class="c-lead"' : ''}>${fill(t)}</p>`).join('')}
+      ${sc.list ? `<div class="c-sec-list"><h3>${esc(sc.list.label)}</h3><ul>${sc.list.items.map((t) => `<li>${fill(t)}</li>`).join('')}</ul></div>` : ''}
+      ${sc.link ? `<a class="c-official" href="${esc(sc.link[1])}" target="_blank" rel="noopener">${esc(sc.link[0])} <span aria-hidden="true">↗</span></a>` : ''}
+    </div>
+  </div>`;
+
+// a header value: a string, a list of lines, or { t, note } with a dimmer note beneath
+const metaHTML = (v) => Array.isArray(v) ? v.map((x) => `<span class="c-line">${fill(x)}</span>`).join('')
+  : v && typeof v === 'object' ? `${fill(v.t)}<small class="c-meta-note">${fill(v.note)}</small>` : fill(v);
+
+// one photo that opens full size: [file, width, height, caption]; data-* tells the click handler where it came from
+const photoHTML = ([n, w, h, alt], data, cls = '') => `
+  <figure class="${cls}" style="--a:${(w / h).toFixed(4)}"><button class="c-pbtn c-one" ${data} aria-label="${esc(`Open photo: ${alt}`)}"><img src="${base}thumbs/${n}.jpg" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy"></button><figcaption>${fill(alt)}</figcaption></figure>`;
+
+// ---- Bosch: one redrawn figure per program (no system names, codes, people or data) ----
+const progFig = (f) => {
+  if (!f) return '';
+  const col = (t, d, k, cls = '') => `<li class="${cls}"><span class="pf-k">${k + 1}</span><h4>${esc(t)}</h4><p>${esc(d)}</p></li>`;
+  // a row of checks, each a yes/no decision
+  if (f.kind === 'checks') return `
+    <figure class="pf pf-checks">
+      <ol class="pf-row" style="--n:${f.checks.length}">${f.checks.map(([t, d], k) => col(t, d, k)).join('')}</ol>
+      <figcaption>${fill(f.note)}</figcaption>
+    </figure>`;
+  // the agents along a ticket's journey; the ones she designed are lit, a bracket names them, a line runs back to the start
+  if (f.kind === 'agents') {
+    const a = f.scope[0] - 1, n = f.agents.length;
+    return `
+    <figure class="pf pf-agents">
+      <p class="pf-scope" style="--a:${a};--b:${f.scope.length};--n:${n}"><span data-range="${f.scope[0]}–${f.scope[f.scope.length - 1]}">${esc(f.scopeLabel)}</span></p>
+      <ol class="pf-row" style="--n:${n}">${f.agents.map(([t, d], k) => col(t, d, k, f.scope.includes(k + 1) ? 'in' : 'out')).join('')}</ol>
+      <p class="pf-loop"><span>${esc(f.loop)}</span></p>
+    </figure>`;
+  }
+  // before and after, side by side
+  if (f.kind === 'shift') return `
+    <figure class="pf pf-shift">
+      <div><h4>${esc(f.fromLabel)}</h4><ul>${f.from.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <span class="pf-arrow" aria-hidden="true">→</span>
+      <div class="to"><h4>${esc(f.toLabel)}</h4><ul>${f.to.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    </figure>`;
+  return '';
+};
+
+// ---- NHISA ----
+// the strategy: read top to bottom, each generation and then what passes to the next. A solid line is built and
+// public; a dashed one is still being built.
+const strategyHTML = (m, head) => `
+  <section class="c-mod c-strat-mod">${head}
+    <div class="sf fade"><span aria-hidden="true"></span>
+      <ol class="sf-flow">${m.flow.map((x) => x.gen ? `
+        <li class="sf-gen"><span class="sf-dot" aria-hidden="true"></span><h3>${esc(x.gen)}</h3></li>` : `
+        <li class="sf-step ${x.state}">
+          <p class="sf-name"><span class="sf-n">${esc(x.n)}</span> ${esc(x.name)}</p>
+          <p class="sf-init">${esc(x.initiative)}</p>
+          <p class="sf-purpose">${fill(x.purpose)}</p>
+          <p class="sf-status">${fill(x.status)}</p>
+        </li>`).join('')}
+      </ol>
+    </div>
+  </section>`;
+// the live website in place of a cover: the real page, scaled down, opening in a new tab. Never a screenshot, so it
+// is always the current site.
+const siteHTML = (st) => `
+  <div class="c-cover c-site fade">
+    <div class="c-site-frame">
+      <div class="c-site-bar"><span>${esc(st.url)}</span><span aria-hidden="true">Visit the website ↗</span></div>
+      <div class="c-site-view"><iframe src="${esc(st.href)}" title="The NHISA website" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+      <a class="c-site-link" href="${esc(st.href)}" target="_blank" rel="noopener" aria-label="Visit the NHISA website (opens in a new tab)"></a>
+    </div>
+    ${st.caption ? `<p class="c-cover-cap">${fill(st.caption)}</p>` : ''}
+  </div>`;
+
+// a block's thumbnails (laid out in justified rows once the page knows its width)
+const galleryHTML = (b, bi) => !b.gallery ? '' : b.strip ? `<div class="c-strip-group">
+  <div class="c-strip-head fade">
+    ${b.galleryLabel ? `<h3 class="label">${esc(b.galleryLabel)}</h3>` : ''}
+    <span class="c-strip-count">${b.gallery.length} frames</span>
+    <span class="c-strip-nav"><button class="c-strip-go" data-dir="-1" aria-label="Earlier frames">←</button><button class="c-strip-go" data-dir="1" aria-label="More frames">→</button></span>
+  </div>
+  <div class="c-strip fade" data-b="${bi}" tabindex="0" aria-label="${esc(`${b.galleryLabel || 'Frames'}: scroll sideways for more`)}">${b.gallery.map(([n, w, h], k) => `<button class="c-strip-item" data-b="${bi}" data-k="${k}" style="--a:${(w / h).toFixed(4)}" aria-label="Open frame ${k + 1} of ${b.gallery.length}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div></div>`
+  : `${b.galleryLabel ? `<h3 class="label c-gal-label fade">${esc(b.galleryLabel)}</h3>` : ''}<div class="c-jrows fade" data-b="${bi}"></div>`;
+// a block's film: the player, full width, right under the block's title. Then the workflow: one line on her part,
+// the steps, and the film's keyframes.
+const filmHTML = (b, bi) => { const f = b.film; return `
+  <figure class="c-film-fig fade">
+    <div class="c-film" data-b="${bi}"><img src="${esc(f.poster)}" alt="" loading="lazy"><button class="c-play c-film-play" aria-label="${esc(`Play the film: ${b.title}`)}"><span class="play">Play the film</span></button></div>
+  </figure>
+  <div class="c-part-head fade"><h3 class="c-part-t">${esc(f.stepsLabel)}</h3></div>
+  ${f.stepsLead ? `<p class="c-part-lead fade">${fill(f.stepsLead)}</p>` : ''}
+  <ol class="c-steps fade">${f.steps.map(([h, tool, logo], k) => `
+    <li><span class="c-step-n">${k + 1}</span><h4 class="label">${esc(h)}</h4><p class="c-step-tool">${logo ? `<img class="c-step-logo" src="assets/img/tools/${esc(logo)}" alt="" width="20" height="20">` : ''}${fill(tool)}</p></li>`).join('')}
+  </ol>
+  ${galleryHTML(b, bi)}`; };
+
+// a block's spots (Claude): numbered groups, each its moment, what gets sold, and its frames
+const spotsHTML = (b, bi) => `
+  <ol class="c-spots fade">${b.spots.map((sp, k) => `
+    <li class="c-spot">
+      <div class="c-spot-head"><span class="c-step-n">${k + 1}</span><div><h3 class="c-spot-t">${esc(sp.title)}</h3><p class="c-spot-pitch">Sells: ${esc(sp.pitch)}</p></div></div>
+      <div class="c-spot-frames n${sp.frames.length}">${sp.frames.map(([n, w, h], j) => `<button class="c-spot-btn" data-b="${bi}" data-s="${k}" data-f="${j}" style="--a:${(w / h).toFixed(4)}" aria-label="${esc(`Open frame ${j + 1}: ${sp.title}`)}"><img src="assets/img/work/ai/${sp.frames.length > 1 ? 'thumbs/' : ''}${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>
+    </li>`).join('')}
+  </ol>`;
 
 const mediaHTML = (m) => {
   if (m.type === 'image') return `<figure class="c-fig fade"><img src="${m.src}" alt="${esc(m.caption || '')}" loading="lazy"><figcaption>${fill(m.caption || '')}</figcaption></figure>`;
@@ -95,39 +377,39 @@ const mediaHTML = (m) => {
 document.getElementById('case').innerHTML = `
   <section class="c-hero">
     <a class="back inv" href="index.html#p-${p.id}">← All work</a>
-    <p class="label c-kicker">${esc(p.line)}</p>
-    <h1 class="c-title rv">${esc(p.title)}</h1>
+    ${p.full && plainName(p.full) !== p.title
+      // a short name's full name sits in the small label above the title, the letters that make the short name lit
+      ? `<p class="label c-kicker is-full">${fullName(p.full)}</p>`
+      : `<p class="label c-kicker">${esc(p.line)}</p>`}
+    <h1 class="c-title${c.longTitle ? ' c-title-long' : ''} rv">${esc(p.title)}</h1>
     <p class="c-sub fade">${fill(p.sub)}</p>
-    <dl class="c-meta fade">${c.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${Array.isArray(v) ? v.map((x) => `<span class="c-line">${fill(x)}</span>`).join('') : fill(v)}</dd></div>`).join('')}</dl>
+    <dl class="c-meta fade">${c.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${metaHTML(v)}</dd></div>`).join('')}</dl>
   </section>
-  <div class="c-cover"><div class="p-media" id="cover"><img alt="${esc(p.title)}" ${p.img ? `src="${p.img}"` : ''}>${p.img ? '' : '<span class="ph-tag">Placeholder image</span>'}${c.video ? '<button class="c-play" id="coverPlay"><span class="play">Play the film</span></button>' : ''}</div></div>
-  <section class="c-body">
+  ${c.site ? siteHTML(c.site) : ''}
+  ${c.cover === false ? '' : `<div class="c-cover"><div class="p-media" id="cover"><img alt="${esc(p.title)}" ${p.img ? `src="${p.img}"` : ''}>${p.img ? '' : '<span class="ph-tag">Placeholder image</span>'}${c.video ? '<button class="c-play" id="coverPlay"><span class="play">Play the film</span></button>' : ''}</div>${c.coverCaption ? `<p class="c-cover-cap fade">${fill(c.coverCaption)}</p>` : ''}</div>`}
+  ${c.sections.length ? `<section class="c-body">
     ${c.sections.map((x, k) => { const sc = Array.isArray(x) ? { h: x[0], p: [x[1]] } : x; return `
-      <div class="c-sec fade">
-        <h2 class="label">${esc(sc.h)}</h2>
-        <div class="c-sec-body">
-          ${sc.p.map((t, j) => `<p ${k === 0 && j === 0 ? 'class="c-lead"' : ''}>${fill(t)}</p>`).join('')}
-          ${sc.list ? `<div class="c-sec-list"><h3>${esc(sc.list.label)}</h3><ul>${sc.list.items.map((t) => `<li>${fill(t)}</li>`).join('')}</ul></div>` : ''}
-          ${sc.link ? `<a class="c-official" href="${esc(sc.link[1])}" target="_blank" rel="noopener">${esc(sc.link[0])} <span aria-hidden="true">↗</span></a>` : ''}
-        </div>
-      </div>
+      ${secHTML(sc, `data-s="${k}"`, k === 0)}
       ${k === slotA && c.media[0] ? mediaHTML(c.media[0]) : ''}
       ${k === slotB ? c.media.slice(1).map(mediaHTML).join('') : ''}`; }).join('')}
-  </section>
+  </section>` : ''}
   ${c.blocks ? `<section class="c-blocks">${c.blocks.map((b, bi) => `
-    <article class="c-block">
+    <article class="c-block${b.film ? ' has-film' : ''}">
       <p class="label fade">${esc(b.label)}</p>
       <h2 class="c-block-t fade">${esc(b.title)}</h2>
       ${b.overview ? `<p class="c-block-over fade">${fill(b.overview)}</p>` : ''}
       ${b.text ? `<p class="c-block-text fade">${fill(b.text)}</p>` : ''}
       ${b.line ? `<p class="c-block-line fade">${esc(b.line)}</p>` : ''}
+      ${b.film ? filmHTML(b, bi) : ''}
+      ${b.spots ? spotsHTML(b, bi) : ''}
+      ${b.campaign ? `<div class="c-part-head fade"><h3 class="c-part-t">${esc(b.campaign.label)}</h3></div>` : ''}
       ${b.points ? `<div class="c-points fade">${b.points.map(([h, t]) => `<div><h3 class="label">${esc(h)}</h3><p>${fill(t)}</p></div>`).join('')}</div>` : ''}
       ${b.list ? `<div class="c-list fade"><h3 class="label">${esc(b.list.label)}</h3><ul>${b.list.items.map((t) => `<li>${fill(t)}</li>`).join('')}</ul></div>` : ''}
       ${b.figs ? `<div class="c-figs fade">${b.figs.map(([n, w, h, cap], k) => `<figure style="--a:${(w / h).toFixed(4)}"><button class="c-fig-btn" data-b="${bi}" data-f="${k}" aria-label="Open ${esc(cap)}"><img src="assets/img/work/ai/${n}.jpg" alt="${esc(cap)}" width="${w}" height="${h}" loading="lazy"></button><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>` : ''}
       ${b.note ? `<p class="c-block-note fade">${fill(b.note)}</p>` : ''}
-      ${b.galleryLabel ? `<h3 class="label c-gal-label fade">${esc(b.galleryLabel)}</h3>` : ''}
-      <div class="c-jrows fade" data-b="${bi}"></div>
+      ${b.film ? '' : galleryHTML(b, bi)}
       ${b.team ? `<p class="c-block-team fade"><span class="label">Team</span> ${esc(b.team)}</p>` : ''}
+      ${b.campaign && b.campaign.result ? `<p class="c-block-result fade">${fill(b.campaign.result)}</p>` : ''}
     </article>`).join('')}</section>` : ''}
   ${c.brief ? `<section class="c-brief">${c.brief.map(([h, t]) => `<div class="fade"><h2 class="label">${esc(h)}</h2><p>${fill(t)}</p></div>`).join('')}</section>` : ''}
   ${c.modules ? c.modules.map(moduleHTML).join('') : ''}
@@ -148,10 +430,10 @@ document.querySelectorAll('.rv').forEach((el) => {
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
 document.querySelectorAll('.rv, .fade').forEach((el) => io.observe(el));
 
-// cover: placeholder art if no image yet
+// cover: placeholder art if no image yet (a page with cover: false has none)
 const cover = document.getElementById('cover');
-const img = cover.querySelector('img');
-cover.classList.toggle('is-ph', !p.img);
+const img = cover?.querySelector('img');
+cover?.classList.toggle('is-ph', !p.img);
 if (c.blocks) {
   const rowsFor = (items, W, target, gap = 8) => {
     const rows = []; let row = [], sum = 0;
@@ -163,13 +445,25 @@ if (c.blocks) {
     return rows;
   };
   const layout = () => document.querySelectorAll('.c-jrows').forEach((el) => {
-    const b = c.blocks[+el.dataset.b], W = el.clientWidth, target = innerWidth < 760 ? 96 : 150;
-    el.innerHTML = rowsFor(b.gallery.map((g, k) => [...g, k]), W, target).map(([r, h]) => `<div class="c-jrow">${r.map(([n, w, hh, k]) => `
+    const b = c.blocks[+el.dataset.b], W = el.clientWidth, target = innerWidth < 760 ? 96 : (b.galleryHeight || 150);
+    if (!b.gallery) return;
+    const items = b.gallery.map((g, k) => [...g, k]);
+    // oneRow (a film's keyframes): all in a single strip, like frames of film, when there is room for it
+    const rows = b.oneRow && innerWidth >= 760 ? [[items, (W - 8 * (items.length - 1)) / items.reduce((a, it) => a + it[1] / it[2], 0)]] : rowsFor(items, W, target);
+    el.innerHTML = rows.map(([r, h]) => `<div class="c-jrow">${r.map(([n, w, hh, k]) => `
       <button class="c-thumb" data-b="${el.dataset.b}" data-k="${k}" style="width:${Math.floor((w / hh) * h)}px;height:${Math.floor(h)}px" aria-label="Open image ${k + 1} of ${b.gallery.length}, ${esc(b.title)}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
     el.querySelectorAll('.c-thumb').forEach((t) => t.addEventListener('click', () => {
       openPhotos(b.gallery.map(([n]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: b.title })), +t.dataset.k);
     }));
   });
+  document.querySelectorAll('.c-strip-item').forEach((t) => t.addEventListener('click', () => {
+    const b = c.blocks[+t.dataset.b];
+    openPhotos(b.gallery.map(([n]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: b.galleryLabel || b.title })), +t.dataset.k);
+  }));
+  document.querySelectorAll('.c-spot-btn').forEach((t) => t.addEventListener('click', () => {
+    const sp = c.blocks[+t.dataset.b].spots[+t.dataset.s];
+    openPhotos(sp.frames.map(([n]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: `${sp.title} · ${sp.pitch}` })), +t.dataset.f);
+  }));
   document.querySelectorAll('.c-fig-btn').forEach((t) => t.addEventListener('click', () => {
     const b = c.blocks[+t.dataset.b];
     openPhotos(b.figs.map(([n, , , cap]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: cap })), +t.dataset.f);
@@ -183,20 +477,142 @@ let playing = null;
 const stopTalk = () => { if (playing) { playing.el.innerHTML = playing.html; playing.el.classList.remove('on'); playing = null; } };
 document.querySelectorAll('.c-talk-video').forEach((el) => el.addEventListener('click', (e) => {
   if (!e.target.closest('.c-talk-play')) return;
-  const t = c.modules[+el.dataset.m].talks[+el.dataset.k];
+  const mod = c.modules[+el.dataset.m], k = +el.dataset.k;
+  // a talk (TEDx) or a plain film ([YouTube id, title])
+  const [vid, title] = mod.talks ? [mod.talks[k].id, `${mod.talks[k].title} | ${mod.talks[k].name} | TEDxXuhui Youth`] : mod.items[k];
   stopTalk();
   playing = { el, html: el.innerHTML };
   el.classList.add('on');
-  el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${t.id}?autoplay=1&rel=0" title="${esc(`${t.title} | ${t.name} | TEDxXuhui Youth`)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0" title="${esc(title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
 }));
 // posters (from a talk) and photos open full size, a section at a time
-document.querySelectorAll('.c-talk-poster, .c-talk-poster-link, .c-pbtn').forEach((b) => b.addEventListener('click', () => {
+document.querySelectorAll('.c-talk-poster, .c-talk-poster-link, .c-pbtn:not(.c-one):not(.c-gal-btn)').forEach((b) => b.addEventListener('click', () => {
   const m = c.modules[+b.dataset.m];
   const list = m.kind === 'talks'
     ? m.talks.map((t) => ({ src: `${base}poster-${t.poster}.jpg`, title: `${t.name} · ${t.zh}` }))
     : m.photos.map(([n, , , alt]) => ({ src: `${base}${n}.jpg`, title: alt }));
   openPhotos(list, +b.dataset.k);
 }));
+
+// strip arrows (AI page keyframes, gallery strips): move by most of the strip's width
+document.querySelectorAll('.c-strip-go').forEach((g) => g.addEventListener('click', () => {
+  const strip = g.closest('.c-strip-group').querySelector('.c-strip');
+  strip.scrollBy({ left: +g.dataset.dir * strip.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' });
+}));
+// the live website: render it at desktop size, then scale it to the frame's width
+document.querySelectorAll('.c-site-view').forEach((v) => {
+  const fit = () => v.style.setProperty('--s', (v.clientWidth / 1440).toFixed(4));
+  fit(); new ResizeObserver(fit).observe(v);
+});
+document.querySelectorAll('.c-gal-btn').forEach((b) => b.addEventListener('click', () => {
+  const row = c.modules[+b.dataset.m].rows[+b.dataset.r];
+  openPhotos(row.photos.map(([n, , , alt]) => ({ src: `${base}${n}.jpg`, title: alt })), +b.dataset.k);
+}));
+document.querySelectorAll('.c-one').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.s != null || b.dataset.mp != null) {
+    const sm = b.dataset.s != null ? c.sections[+b.dataset.s] : c.modules[+b.dataset.mp];
+    const [n, , , alt] = sm.photo || sm.team.photo;
+    return openPhotos([{ src: `${base}${n}.jpg`, title: alt }], 0);
+  }
+  const m = c.modules[+b.dataset.m];
+  openPhotos(m.items.map((it) => ({ src: `${base}${it.photo[0]}.jpg`, title: it.photo[3] })), +b.dataset.k);
+}));
+
+document.querySelectorAll('.c-film').forEach((box) => box.querySelector('.c-film-play').addEventListener('click', (e) => {
+  const f = c.blocks[+box.dataset.b].film;
+  const v = document.createElement('video');
+  v.src = encodeURI(f.file); v.poster = f.poster; v.controls = true; v.autoplay = true; v.playsInline = true;
+  v.className = 'c-video';
+  box.appendChild(v); e.currentTarget.remove();
+}));
+
+// channel archive: a dialog over the page, one channel at a time, with the other channels a click away.
+// Opens from a channel card or a link like #channel-linkedin; closes with Esc, the close button or a click outside.
+const distMod = (c.modules || []).find((m) => m.kind === 'distribution');
+if (distMod) {
+  const chans = distMod.channels;
+  const arch = document.createElement('div');
+  arch.className = 'c-arch'; arch.hidden = true;
+  arch.innerHTML = `<div class="c-arch-panel" role="dialog" aria-modal="true" aria-labelledby="archTitle"><div class="c-arch-inner"></div></div>`;
+  document.body.appendChild(arch);
+  const inner = arch.querySelector('.c-arch-inner');
+  let current = -1, lastFocus = null;
+  // a record: picture (a real screenshot, or a typographic card), what it is, who, when, a line, the original link
+  const recordHTML = (r, ch) => `
+    <article class="c-rec">
+      ${r.img ? `<a class="c-rec-thumb" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/work/berkeley/archive/${esc(r.img)}.jpg" alt="" loading="lazy"></a>`
+        : `<div class="c-rec-thumb is-text" aria-hidden="true"><span class="c-rec-q">${esc(r.title || r.label)}</span><span class="c-rec-qorg">${esc(r.org)}</span></div>`}
+      <p class="c-rec-type">${esc(r.type)}</p>
+      <h4 class="c-rec-org">${esc(r.title || r.org)}</h4>
+      <p class="c-rec-label">${esc(r.title ? r.org : r.label)}${r.date ? ` · ${esc(r.date)}` : ''}</p>
+      <p class="c-rec-desc">${fill(r.desc)}</p>
+      <p class="c-rec-foot"><span class="c-rec-badge">${r.page ? 'Public · organization page' : 'Public link'}</span>
+        <span class="c-rec-links">${r.profile ? `<a class="c-rec-sec" href="${esc(r.profile)}" target="_blank" rel="noopener">Author profile</a>` : ''}<a href="${esc(r.url)}" target="_blank" rel="noopener">${r.page ? 'Open organization page' : esc(ch.linkText || 'View original')} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></span></p>
+    </article>`;
+  const render = (k) => {
+    const ch = chans[k];
+    inner.innerHTML = `
+      <div class="c-arch-top">
+        <nav class="c-arch-tabs" aria-label="Channels">${chans.map((x, j) => `<button class="c-arch-tab" data-c="${j}" ${j === k ? 'aria-current="true"' : ''}>${esc(x.name)}</button>`).join('')}</nav>
+        <button class="c-arch-close" aria-label="Close the archive">×</button>
+      </div>
+      <header class="c-arch-head">
+        <span class="c-chan-icon" aria-hidden="true">${iconHTML(ch.icon)}</span>
+        <div><p class="label">Campaign distribution archive</p><h2 class="c-arch-title" id="archTitle">${esc(ch.name)}</h2></div>
+      </header>
+      ${ch.introTitle ? `<p class="c-arch-sub">${esc(ch.introTitle)}</p>` : ''}
+      ${distMod.archiveNote ? `<p class="c-arch-note">${fill(distMod.archiveNote)}</p>` : ''}
+      <p class="c-arch-intro">${fill(ch.intro)}</p>
+      ${ch.introMore ? `<p class="c-arch-intro">${fill(ch.introMore)}</p>` : ''}
+      ${ch.scope ? `<p class="c-arch-scope">${esc(ch.scope)}</p>` : ''}
+      ${(ch.groups || []).map((g, gi) => `
+        <section class="c-arch-group"><h3 class="label">${ch.numbered ? `<span class="c-arch-num">${String(gi + 1).padStart(2, '0')}</span>` : ''}${esc(g.label)}</h3><div class="c-recs">${g.records.map((r) => recordHTML(r, ch)).join('')}</div></section>`).join('')}
+      ${ch.crossRef ? `<p class="c-arch-xref">${esc(ch.crossRef[0])} <a href="${esc(ch.crossRef[1])}" target="_blank" rel="noopener">View the official recap <span aria-hidden="true">↗</span></a></p>` : ''}
+      ${ch.internal ? `
+        <section class="c-arch-group c-arch-internal">
+          <h3 class="label">${ch.internal.private ? 'Private Community Distribution — Internal Evidence' : 'Internal record'}</h3>
+          <p class="c-arch-int-note">${ch.internal.private ? 'Recorded as shared in the team’s distribution tracker. No public links; private conversations are not shown.' : 'Recorded as posted in the team’s distribution tracker. No public link is shown for these.'}</p>
+          <ul class="c-arch-orgs">${ch.internal.orgs.map((o) => `<li>${esc(o)}</li>`).join('')}${ch.internal.more ? `<li class="more">${esc(ch.internal.more)}</li>` : ''}</ul>
+        </section>` : ''}`;
+    inner.querySelectorAll('.c-arch-tab').forEach((t) => t.addEventListener('click', () => { show(+t.dataset.c); inner.querySelector(`.c-arch-tab[data-c="${t.dataset.c}"]`)?.focus(); }));
+    inner.querySelector('.c-arch-close').addEventListener('click', close);
+    arch.querySelector('.c-arch-panel').scrollTop = 0;
+  };
+  const show = (k) => {
+    current = k; render(k);
+    history.replaceState(null, '', `#channel-${chans[k].id}`);
+  };
+  const open = (k, from) => {
+    lastFocus = from || document.activeElement;
+    arch.hidden = false; document.documentElement.classList.add('c-locked');
+    show(k);
+    requestAnimationFrame(() => { arch.classList.add('on'); inner.querySelector('.c-arch-close').focus(); });
+  };
+  function close() {
+    if (arch.hidden) return;
+    arch.classList.remove('on'); arch.hidden = true; current = -1;
+    document.documentElement.classList.remove('c-locked');
+    history.replaceState(null, '', location.pathname + location.search);
+    lastFocus?.focus?.();
+  }
+  document.querySelectorAll('.c-chan').forEach((b) => b.addEventListener('click', () => open(+b.dataset.c, b)));
+  arch.addEventListener('click', (e) => { if (e.target === arch) close(); });
+  addEventListener('keydown', (e) => {
+    if (arch.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Tab') { // keep focus inside the dialog
+      const f = [...arch.querySelectorAll('a[href]:not([tabindex="-1"]), button')].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  const fromHash = () => {
+    const m = /^#channel-(.+)$/.exec(location.hash); const k = m ? chans.findIndex((x) => x.id === m[1]) : -1;
+    if (k >= 0 && k !== current) { if (arch.hidden) open(k, document.querySelector(`.c-chan[data-c="${k}"]`)); else show(k); }
+  };
+  addEventListener('hashchange', fromHash); fromHash();
+}
 
 // the film plays right where its cover gathered
 const playBtn = document.getElementById('coverPlay');
@@ -206,7 +622,7 @@ if (playBtn) playBtn.addEventListener('click', () => {
   v.className = 'c-video';
   cover.appendChild(v); playBtn.remove(); cover.classList.add('playing');
 });
-if (!p.img) {
+if (cover && !p.img) {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900;
   const x = cv.getContext('2d');
   const g = x.createLinearGradient(0, 0, 1600, 900); g.addColorStop(0, '#23476D'); g.addColorStop(.55, '#101C39'); g.addColorStop(1, '#070B16');
@@ -215,7 +631,8 @@ if (!p.img) {
 }
 
 // the cover gathers from dots on arrival, with the gold dot as its seal
-if (reduced) cover.classList.toggle('ph-on', !p.img);
+if (!cover) { /* no cover, no gathering */ }
+else if (reduced) cover.classList.toggle('ph-on', !p.img);
 else {
   const field = new DotField(document.getElementById('dots'), document.getElementById('gold'));
   const form = field.add({
