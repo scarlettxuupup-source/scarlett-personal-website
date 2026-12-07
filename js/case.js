@@ -335,6 +335,10 @@ const galleryHTML = (b, bi) => !b.gallery ? '' : b.strip ? `<div class="c-strip-
   </div>
   <div class="c-strip fade" data-b="${bi}" tabindex="0" aria-label="${esc(`${b.galleryLabel || 'Frames'}: scroll sideways for more`)}">${b.gallery.map(([n, w, h], k) => `<button class="c-strip-item" data-b="${bi}" data-k="${k}" style="--a:${(w / h).toFixed(4)}" aria-label="Open frame ${k + 1} of ${b.gallery.length}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div></div>`
   : `${b.galleryLabel ? `<h3 class="label c-gal-label fade">${esc(b.galleryLabel)}</h3>` : ''}<div class="c-jrows fade" data-b="${bi}"></div>`;
+// numbered steps: [what, tool, optional logo file in assets/img/tools/]
+const stepsHTML = (steps) => `<ol class="c-steps fade">${steps.map(([h, tool, logo], k) => `
+    <li><span class="c-step-n">${k + 1}</span><h4 class="label">${esc(h)}</h4><p class="c-step-tool">${logo ? `<img class="c-step-logo" src="assets/img/tools/${esc(logo)}" alt="" width="20" height="20">` : ''}${fill(tool)}</p></li>`).join('')}
+  </ol>`;
 // a block's film: the player, full width, right under the block's title. Then the workflow: one line on her part,
 // the steps, and the film's keyframes.
 const filmHTML = (b, bi) => { const f = b.film; return `
@@ -343,10 +347,23 @@ const filmHTML = (b, bi) => { const f = b.film; return `
   </figure>
   <div class="c-part-head fade"><h3 class="c-part-t">${esc(f.stepsLabel)}</h3></div>
   ${f.stepsLead ? `<p class="c-part-lead fade">${fill(f.stepsLead)}</p>` : ''}
-  <ol class="c-steps fade">${f.steps.map(([h, tool, logo], k) => `
-    <li><span class="c-step-n">${k + 1}</span><h4 class="label">${esc(h)}</h4><p class="c-step-tool">${logo ? `<img class="c-step-logo" src="assets/img/tools/${esc(logo)}" alt="" width="20" height="20">` : ''}${fill(tool)}</p></li>`).join('')}
-  </ol>
+  ${stepsHTML(f.steps)}
   ${galleryHTML(b, bi)}`; };
+
+// a block's social post (VIS207): the animated carousel where a cover goes, the slides after the first beside it
+const socialHTML = (b, bi) => { const s = b.social; return `
+  <div class="c-strip-head c-social-head fade"><h3 class="label">${esc(s.label)}</h3><span class="c-strip-count">${esc(s.count)}</span></div>
+  <div class="c-social fade">
+    <div class="c-film" data-b="${bi}"><img src="${esc(s.poster)}" alt="" loading="lazy"><button class="c-play c-film-play" aria-label="${esc(`Play the animated carousel: ${b.title}`)}"><span class="play">Play</span></button></div>
+    <div class="c-social-grid">${s.slides.slice(1).map(([n, , , cap], k) => `<button class="c-social-btn" data-b="${bi}" data-k="${k + 1}" aria-label="${esc(`Open slide ${k + 2}: ${cap}`)}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>
+  </div>`; };
+
+// a block's parts (VIS207): a heading, an optional line, steps, and one row of pictures that open full size
+const partsHTML = (b, bi) => b.parts.map((pt, pi) => `
+  <div class="c-part-head fade"><h3 class="c-part-t">${esc(pt.title)}</h3></div>
+  ${pt.lead ? `<p class="c-part-lead fade">${fill(pt.lead)}</p>` : ''}
+  ${pt.steps ? stepsHTML(pt.steps) : ''}
+  ${pt.frames ? `<div class="c-part-row${pt.tall ? ' is-tall' : ''} fade">${pt.frames.map(([n, w, h, cap], k) => `<button class="c-part-btn" data-b="${bi}" data-p="${pi}" data-k="${k}" style="--a:${(w / h).toFixed(4)}" aria-label="${esc(`Open ${cap}`)}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`).join('');
 
 // a block's spots (Claude): numbered groups, each its moment, what gets sold, and its frames
 const spotsHTML = (b, bi) => `
@@ -401,6 +418,7 @@ document.getElementById('case').innerHTML = `
       ${b.text ? `<p class="c-block-text fade">${fill(b.text)}</p>` : ''}
       ${b.line ? `<p class="c-block-line fade">${esc(b.line)}</p>` : ''}
       ${b.film ? filmHTML(b, bi) : ''}
+      ${b.social ? socialHTML(b, bi) : ''}
       ${b.spots ? spotsHTML(b, bi) : ''}
       ${b.campaign ? `<div class="c-part-head fade"><h3 class="c-part-t">${esc(b.campaign.label)}</h3></div>` : ''}
       ${b.points ? `<div class="c-points fade">${b.points.map(([h, t]) => `<div><h3 class="label">${esc(h)}</h3><p>${fill(t)}</p></div>`).join('')}</div>` : ''}
@@ -408,6 +426,7 @@ document.getElementById('case').innerHTML = `
       ${b.figs ? `<div class="c-figs fade">${b.figs.map(([n, w, h, cap], k) => `<figure style="--a:${(w / h).toFixed(4)}"><button class="c-fig-btn" data-b="${bi}" data-f="${k}" aria-label="Open ${esc(cap)}"><img src="assets/img/work/ai/${n}.jpg" alt="${esc(cap)}" width="${w}" height="${h}" loading="lazy"></button><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>` : ''}
       ${b.note ? `<p class="c-block-note fade">${fill(b.note)}</p>` : ''}
       ${b.film ? '' : galleryHTML(b, bi)}
+      ${b.parts ? partsHTML(b, bi) : ''}
       ${b.team ? `<p class="c-block-team fade"><span class="label">Team</span> ${esc(b.team)}</p>` : ''}
       ${b.campaign && b.campaign.result ? `<p class="c-block-result fade">${fill(b.campaign.result)}</p>` : ''}
     </article>`).join('')}</section>` : ''}
@@ -464,6 +483,14 @@ if (c.blocks) {
     const sp = c.blocks[+t.dataset.b].spots[+t.dataset.s];
     openPhotos(sp.frames.map(([n]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: `${sp.title} · ${sp.pitch}` })), +t.dataset.f);
   }));
+  document.querySelectorAll('.c-social-btn').forEach((t) => t.addEventListener('click', () => {
+    const s = c.blocks[+t.dataset.b].social;
+    openPhotos(s.slides.map(([n, , , cap]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: cap })), +t.dataset.k);
+  }));
+  document.querySelectorAll('.c-part-btn').forEach((t) => t.addEventListener('click', () => {
+    const pt = c.blocks[+t.dataset.b].parts[+t.dataset.p];
+    openPhotos(pt.frames.map(([n, , , cap]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: cap })), +t.dataset.k);
+  }));
   document.querySelectorAll('.c-fig-btn').forEach((t) => t.addEventListener('click', () => {
     const b = c.blocks[+t.dataset.b];
     openPhotos(b.figs.map(([n, , , cap]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: cap })), +t.dataset.f);
@@ -519,7 +546,7 @@ document.querySelectorAll('.c-one').forEach((b) => b.addEventListener('click', (
 }));
 
 document.querySelectorAll('.c-film').forEach((box) => box.querySelector('.c-film-play').addEventListener('click', (e) => {
-  const f = c.blocks[+box.dataset.b].film;
+  const blk = c.blocks[+box.dataset.b], f = blk.film || blk.social;
   const v = document.createElement('video');
   v.src = encodeURI(f.file); v.poster = f.poster; v.controls = true; v.autoplay = true; v.playsInline = true;
   v.className = 'c-video';

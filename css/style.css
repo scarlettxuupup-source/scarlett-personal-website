@@ -1170,6 +1170,29 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .c-spot-btn:focus-visible { outline: 1px solid var(--moon); outline-offset: 2px; }
 @media (max-width: 760px) { .c-spots { grid-template-columns: 1fr; gap: 40px; } }
 
+/* a social post (VIS207): the animated carousel as a square, the six slides after it in a 3 × 2 grid of the same height.
+   With an 8px gap, a left column of 40% − 4.8px makes the square exactly as tall as the two rows. */
+.c-social-head { margin-top: 36px; }
+.c-social { display: grid; grid-template-columns: calc(40% - 4.8px) 1fr; gap: 8px; margin-top: 14px; }
+.c-social .c-film { aspect-ratio: 1; border-radius: 4px; }
+.c-social .c-film img { opacity: 1; }
+.c-social .c-play .play { background: rgba(10, 16, 30, .62); color: var(--ivory); } /* the cover is light: a dark pill keeps "Play" readable */
+.c-social .c-play:hover .play { background: rgba(10, 16, 30, .78); }
+.c-social-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.c-social-btn { aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--midnight); }
+.c-social-btn img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .92; transition: opacity .3s var(--ease); }
+.c-social-btn:hover img, .c-social-btn:focus-visible img { opacity: 1; }
+.c-social-btn:focus-visible { outline: 1px solid var(--moon); outline-offset: 2px; }
+@media (max-width: 760px) { .c-social { grid-template-columns: 1fr; } }
+
+/* a part's row of pictures: one height, left aligned; scrolls sideways if it runs out of room */
+.c-part-row { --h: clamp(120px, 15vw, 210px); display: flex; gap: 8px; margin-top: 32px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; }
+.c-part-row.is-tall { --h: clamp(200px, 26vw, 360px); margin-top: 24px; }
+.c-part-btn { flex: none; height: var(--h); aspect-ratio: var(--a); border-radius: 4px; overflow: hidden; background: var(--midnight); }
+.c-part-btn img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .92; transition: opacity .3s var(--ease); }
+.c-part-btn:hover img, .c-part-btn:focus-visible img { opacity: 1; }
+.c-part-btn:focus-visible { outline: 1px solid var(--moon); outline-offset: -1px; }
+
 @keyframes ngGotStill { to { opacity: 0; } }
 
 /* ───────── Case modules for longer case studies (AI Investment Summit) ───────── */

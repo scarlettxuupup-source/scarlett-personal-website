@@ -682,16 +682,17 @@ export const PROJECTS = [
   },
   {
     // ads made with AI in class (Scarlett: "课堂尝试"): films, stills and storyboards. "Ad creative" is the growth-marketing
-    // word for those assets. One block per class; no cover at the top of the page, the Jollibee film opens its block.
+    // word for those assets. One block per class (ADV208, ADV206, VIS207); no cover at the top of the page, the Jollibee
+    // film opens its block.
     id: 'adv208', name: 'AI Ad Creative', line: 'AI Script & Film',
-    title: 'AI Ad Creative', sub: 'Jollibee · Claude',
+    title: 'AI Ad Creative', sub: 'Jollibee · Claude · Lunar New Year',
     role: 'AI script, storyboard and film', year: 'Spring – Fall 2026',
-    facts: [['Classes', 'ADV208 · ADV206'], ['Made with', 'AI image, video and voice tools']],
+    facts: [['Classes', 'ADV208 · ADV206 · VIS207'], ['Made with', 'AI image, video and voice tools']],
     img: 'assets/img/work/ai/jollibee-cover.jpg',
     case: {
       meta: [
         ['Role', '[Role, e.g. AI Filmmaker]'],
-        ['When', ['ADV208 · Spring 2026', 'ADV206 · Fall 2026']],
+        ['When', ['ADV208 · Spring 2026', 'ADV206 · Fall 2026', 'VIS207 · Fall 2026']],
         ['Where', 'Syracuse University'],
         ['My Part', 'Prompting, AI Keyframes, Animation & Editing, AI Voiceover'],
       ],
@@ -759,6 +760,37 @@ export const PROJECTS = [
             { title: 'Career advice', pitch: 'Colgate Whitening Pro', frames: [['claude-5', 1600, 985], ['claude-7', 1600, 985], ['claude-8', 1600, 985]] },
             { title: 'The train home', pitch: 'Red date cakes, then an electric car', frames: [['claude-board-1', 2000, 1121]] },
             { title: 'The mahjong table', pitch: 'An electric wheelchair', frames: [['claude-board-2', 2000, 1123]] },
+          ],
+        },
+        {
+          // VIS207 (Intro to Graphic Design), project 2, Social Media Design: a cover and six carousel slides for a real
+          // event, one of them a data infographic, the last a call to action; built in Photoshop, animated in Adobe Express.
+          // Audience and idea from her rationale (GPA/VIS 207/WK9/交pj2/03_SOCIAL_Xu_RATIONALE). Her words on AI: it
+          // "helped me explore compositions, which I then revised". The Alamy goat in her brainstorm folder is watermarked
+          // stock and stays out. Images only, as little text as possible (Scarlett, 2026-12-07).
+          label: 'VIS207 · Fall 2026', title: 'Lunar New Year · Make Some Room!',
+          // the animated carousel (35 s, no sound) plays where the cover goes; the six slides after it sit beside it
+          social: {
+            label: 'Instagram carousel', count: '7 slides',
+            file: 'assets/video/make-some-room.mp4', poster: 'assets/img/work/ai/vis207-slide-1.jpg',
+            slides: [['vis207-slide-1', 1600, 1599, 'Make Some Room!'], ['vis207-slide-2', 1600, 1599, 'Look Around!'], ['vis207-slide-3', 1600, 1599, 'Pick Your Lucky Dish'], ['vis207-slide-4', 1600, 1599, 'More Than One Way to Celebrate'], ['vis207-slide-5', 1600, 1599, 'Pass It On'], ['vis207-slide-6', 1600, 1599, 'Beyond the Front Door'], ['vis207-slide-7', 1600, 1599, 'Make It Yours']],
+          },
+          points: [
+            ['Audience', 'Asian and international students who celebrate Lunar New Year, and students curious to join.'],
+            ['Idea', 'A red plastic stool. At home, extra stools came out whenever guests arrived.'],
+          ],
+          // parts: a heading, then steps and/or one row of pictures that open full size (tall: a taller row)
+          parts: [
+            {
+              title: 'Process',
+              steps: [['Sketches', 'By hand'], ['Drafts', 'ChatGPT', 'chatgpt.svg'], ['Collage', 'Photoshop'], ['Motion', 'Adobe Express']],
+              frames: [['vis207-sketchbook', 2000, 1500, 'Sketchbook'], ['vis207-draft-1', 1122, 1402, 'Draft · ChatGPT'], ['vis207-draft-2', 1024, 1536, 'Draft · ChatGPT'], ['vis207-draft-3', 1024, 1536, 'Draft · ChatGPT'], ['vis207-draft-4', 1573, 1000, 'Draft · ChatGPT']],
+            },
+            {
+              // her personal logo, from VIS207 project 1 (WK4–5): the 徐 with an S through it, the mark in this site's corner
+              title: 'Logo', lead: 'The mark at the top of this site started here.', tall: true,
+              frames: [['vis207-logo-sketch', 1279, 1706, 'First sketches'], ['vis207-logo-versions', 1391, 1800, 'Versions']],
+            },
           ],
         },
       ],
@@ -953,7 +985,7 @@ export const GUIDE = {
           { id: 'ai-work', q: 'AI at work', focus: 'ai-work', projects: ['bosch'],
             a: 'At Bosch, as an AI & Automation intern: five AI projects, from feasibility reviews to automation and a team survey.' },
           { id: 'ai-creative', q: 'AI in creative work', focus: 'ai-creative', projects: ['adv208'],
-            a: 'In two classes, she wrote and storyboarded campaigns with AI: a Jollibee film made with AI image, video and voice tools, and four spots for Claude.' },
+            a: 'In three classes, she made campaigns with AI: a Jollibee film made with AI image, video and voice tools, four spots for Claude, and a Lunar New Year carousel for Instagram.' },
           { id: 'ai-events', q: 'AI events & communities', focus: 'ai-events', projects: ['waic', 'berkeley'],
             a: 'She helped run two events where the AI world meets: WAIC UP! Night in Shanghai, as event manager, and the AI Investment Summit at UC Berkeley, as marketing lead.' },
         ],
