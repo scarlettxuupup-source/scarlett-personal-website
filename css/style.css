@@ -1087,8 +1087,9 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 /* case page: one section per class or campaign, stacked; images in small justified rows like the photo wall */
 .c-blocks { max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 4vh; }
 .c-hero + .c-blocks { margin-top: 12vh; } /* a page without a cover: give the header room before the first block */
-.c-block { padding: 56px 0 48px; border-top: 1px solid var(--line); }
-.c-block-t { margin-top: 10px; font-size: clamp(30px, 3vw, 44px); font-weight: 400; letter-spacing: -.025em; line-height: 1.08; }
+.c-block { padding: 56px 0 48px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.c-block-head .label + .c-block-t, .c-block-t { margin-top: 10px; }
+.c-block-t { font-size: clamp(30px, 3vw, 44px); font-weight: 400; letter-spacing: -.025em; line-height: 1.08; }
 .c-block-over { margin-top: 16px; font-size: clamp(20px, 1.7vw, 26px); line-height: 1.4; letter-spacing: -.01em; max-width: 34em; }
 .c-block-text { margin-top: 16px; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.6; max-width: 40em; color: var(--ivory-2); }
 .c-block-line { margin-top: 12px; font-size: clamp(18px, 1.4vw, 21px); color: var(--ivory); }
@@ -1120,6 +1121,25 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .c-block-team .label { margin-right: 12px; }
 .c-block-result { margin-top: 28px; font-size: 14px; letter-spacing: .02em; color: var(--ivory-3); }
 @media (max-width: 900px) { .c-points { grid-template-columns: 1fr; gap: 18px; } }
+/* a page of several projects (AI Ad Creative): a contents row of numbered titles first, then each project opens with
+   a large number under a brighter rule and more room above it. Headings inside a project lose their own rules, so the
+   only lines that cross the page are the ones between projects. */
+.c-index { margin-bottom: 9vh; }
+.c-index ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 24px clamp(24px, 3vw, 48px); }
+.c-index a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 6px; align-items: baseline; }
+.c-index-n { grid-row: span 2; font-family: var(--serif); font-style: italic; font-size: clamp(36px, 3.4vw, 48px); line-height: .8; color: var(--moon); transition: color .3s var(--ease); }
+.c-index-t { font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.01em; line-height: 1.2; color: var(--ivory); }
+.c-index-c { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ivory-3); }
+.c-index a:hover .c-index-n, .c-index a:focus-visible .c-index-n { color: var(--ivory); }
+.c-index a:focus-visible { outline: 1px solid var(--moon); outline-offset: 6px; }
+.c-blocks.is-numbered .c-block { padding: clamp(64px, 11vh, 120px) 0 56px; border-top-color: rgba(248, 247, 242, .3); }
+.c-block-head { display: flex; align-items: flex-end; gap: clamp(18px, 2.2vw, 34px); }
+.c-block-n { flex: none; font-family: var(--serif); font-style: italic; font-size: clamp(76px, 8.4vw, 132px); line-height: .74; letter-spacing: -.03em; color: var(--moon); }
+.c-blocks.is-numbered .c-part-head { margin-top: 52px; padding-top: 0; border-top: 0; }
+@media (max-width: 760px) { .c-index ol { grid-template-columns: 1fr; } .c-block-n { font-size: 64px; } }
+/* a piece: one assignment inside a project (VIS207), what it is over its name */
+.c-piece-head { margin-top: 44px; }
+.c-piece-t { margin-top: 6px; font-size: clamp(22px, 1.9vw, 28px); font-weight: 400; letter-spacing: -.015em; }
 /* a film block: the film plays full width right under the block's title, as large as the old page cover */
 .c-film-fig { margin: 36px 0 0; width: min(100%, calc((100svh - 210px) * 16 / 9)); min-width: min(100%, 520px); }
 .c-film { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #000; }
@@ -1172,8 +1192,8 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 
 /* a social post (VIS207): the animated carousel as a square, the six slides after it in a 3 × 2 grid of the same height.
    With an 8px gap, a left column of 40% − 4.8px makes the square exactly as tall as the two rows. */
-.c-social-head { margin-top: 36px; }
-.c-social { display: grid; grid-template-columns: calc(40% - 4.8px) 1fr; gap: 8px; margin-top: 14px; }
+.c-social-wrap { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); margin-top: 18px; align-items: start; }
+.c-social { display: grid; grid-template-columns: calc(40% - 4.8px) 1fr; gap: 8px; }
 .c-social .c-film { aspect-ratio: 1; border-radius: 4px; }
 .c-social .c-film img { opacity: 1; }
 .c-social .c-play .play { background: rgba(10, 16, 30, .62); color: var(--ivory); } /* the cover is light: a dark pill keeps "Play" readable */
@@ -1184,6 +1204,36 @@ button:hover .tri, button:focus-visible .tri { transform: scale(1.08); backgroun
 .c-social-btn:hover img, .c-social-btn:focus-visible img { opacity: 1; }
 .c-social-btn:focus-visible { outline: 1px solid var(--moon); outline-offset: 2px; }
 @media (max-width: 760px) { .c-social { grid-template-columns: 1fr; } }
+.c-social-notes { display: grid; gap: 18px; align-content: start; }
+.c-social-notes p { margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ivory-2); }
+.c-proc { --h: 74px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.c-proc-btn { flex: none; height: var(--h); aspect-ratio: var(--a); border-radius: 3px; overflow: hidden; background: var(--midnight); }
+.c-proc-btn img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .9; transition: opacity .3s var(--ease); }
+.c-proc-btn:hover img, .c-proc-btn:focus-visible img { opacity: 1; }
+.c-proc-btn:focus-visible { outline: 1px solid var(--moon); outline-offset: 2px; }
+@media (max-width: 1000px) { .c-social-wrap { grid-template-columns: 1fr; } .c-proc { --h: 96px; } }
+/* a website (VIS207): the live site in a browser frame, full width, its line above. The cover keeps the page
+   scrolling until a click hands the mouse to the site (.is-live); leaving the frame puts the cover back */
+.c-web { margin-top: 18px; }
+.c-web-text { max-width: 64ch; margin-bottom: 20px; font-size: 16px; line-height: 1.55; color: var(--ivory-2); }
+.c-web-frame { border-radius: 10px; overflow: hidden; border: 1px solid rgba(248, 247, 242, .14); background: #0E1426; }
+.c-web-frame .c-site-bar > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.c-web-frame .c-site-bar a { flex-shrink: 0; white-space: nowrap; color: var(--moon); transition: color .2s var(--ease); }
+.c-web-frame .c-site-bar a:hover, .c-web-frame .c-site-bar a:focus-visible { color: var(--ivory); }
+.c-web-view { position: relative; aspect-ratio: 16 / 10; max-height: min(78vh, 760px); width: 100%; }
+.c-web-poster, .c-web-embed { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.c-web-poster { object-fit: cover; object-position: top; }
+.c-web-cover { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding-bottom: clamp(18px, 3vw, 32px); cursor: pointer; }
+.c-web-hint { padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; background: rgba(10, 14, 28, .74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 14px; color: var(--ivory); transition: border-color .25s var(--ease); }
+.c-web-cover:hover .c-web-hint, .c-web-cover:focus-visible .c-web-hint { border-color: var(--moon); }
+.c-web-cover:focus-visible { outline: 2px solid var(--moon); outline-offset: -2px; }
+.c-web-hint .m { display: none; }
+.c-web-view.is-live .c-web-cover { pointer-events: none; opacity: 0; }
+@media (max-width: 760px) {
+  .c-web-view { aspect-ratio: 16 / 11; }
+  .c-web-hint .d { display: none; }
+  .c-web-hint .m { display: inline; }
+}
 
 /* a part's row of pictures: one height, left aligned; scrolls sideways if it runs out of room */
 .c-part-row { --h: clamp(120px, 15vw, 210px); display: flex; gap: 8px; margin-top: 32px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; }

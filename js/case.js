@@ -350,12 +350,38 @@ const filmHTML = (b, bi) => { const f = b.film; return `
   ${stepsHTML(f.steps)}
   ${galleryHTML(b, bi)}`; };
 
-// a block's social post (VIS207): the animated carousel where a cover goes, the slides after the first beside it
+// a piece's heading: what it is (small) over its name
+const pieceHead = (label, name) => `<div class="c-piece-head fade"><p class="label">${esc(label)}</p><h3 class="c-piece-t">${esc(name)}</h3></div>`;
+// a block's social post (VIS207): the animated carousel as a square, the slides after the first beside it, and the notes
+// (audience, idea, process with its small pictures) in a column to the right, so the piece stays about one screen tall
 const socialHTML = (b, bi) => { const s = b.social; return `
-  <div class="c-strip-head c-social-head fade"><h3 class="label">${esc(s.label)}</h3><span class="c-strip-count">${esc(s.count)}</span></div>
-  <div class="c-social fade">
-    <div class="c-film" data-b="${bi}"><img src="${esc(s.poster)}" alt="" loading="lazy"><button class="c-play c-film-play" aria-label="${esc(`Play the animated carousel: ${b.title}`)}"><span class="play">Play</span></button></div>
-    <div class="c-social-grid">${s.slides.slice(1).map(([n, , , cap], k) => `<button class="c-social-btn" data-b="${bi}" data-k="${k + 1}" aria-label="${esc(`Open slide ${k + 2}: ${cap}`)}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>
+  ${pieceHead(`${s.label} · ${s.count}`, s.name)}
+  <div class="c-social-wrap fade">
+    <div class="c-social">
+      <div class="c-film" data-b="${bi}"><img src="${esc(s.poster)}" alt="" loading="lazy"><button class="c-play c-film-play" aria-label="${esc(`Play the animated carousel: ${s.name}`)}"><span class="play">Play</span></button></div>
+      <div class="c-social-grid">${s.slides.slice(1).map(([n, , , cap], k) => `<button class="c-social-btn" data-b="${bi}" data-k="${k + 1}" aria-label="${esc(`Open slide ${k + 2}: ${cap}`)}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>
+    </div>
+    <div class="c-social-notes">
+      ${(s.notes || []).map(([h, t]) => `<div><h4 class="label">${esc(h)}</h4><p>${fill(t)}</p></div>`).join('')}
+      ${s.process ? `<div class="c-proc">${s.process.map(([n, w, h, cap], k) => `<button class="c-proc-btn" data-b="${bi}" data-k="${k}" style="--a:${(w / h).toFixed(4)}" aria-label="${esc(`Open ${cap}`)}"><img src="assets/img/work/ai/thumbs/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+    </div>
+  </div>`; };
+
+// a block's website (VIS207): the working site in a browser frame, full width so its type stays readable. A cover
+// lies on it so the page scrolls past; a click hands the mouse to the site until the pointer leaves the frame. On
+// phones its tall scroll scenes would not fit a small frame, so the cover opens the site in a new tab instead.
+const webHTML = (b) => { const w = b.web; return `
+  ${pieceHead(`${w.label} · ${w.count}`, w.name)}
+  <div class="c-web fade">
+    <p class="c-web-text">${fill(w.text)}</p>
+    <div class="c-web-frame">
+      <div class="c-site-bar"><span>${esc(w.bar)}</span><a href="${esc(w.site)}" target="_blank" rel="noopener">Open full screen <span aria-hidden="true">↗</span></a></div>
+      <div class="c-web-view">
+        <img class="c-web-poster" src="${esc(w.poster)}" alt="" loading="lazy">
+        <iframe class="c-web-embed" data-src="${esc(w.site)}" title="${esc(`${w.name}, the live site`)}" tabindex="-1"></iframe>
+        <a class="c-web-cover" href="${esc(w.site)}" target="_blank" rel="noopener"><span class="c-web-hint"><span class="d">Click to explore the site</span><span class="m">Open the site <span aria-hidden="true">↗</span></span></span></a>
+      </div>
+    </div>
   </div>`; };
 
 // a block's parts (VIS207): a heading, an optional line, steps, and one row of pictures that open full size
@@ -410,15 +436,22 @@ document.getElementById('case').innerHTML = `
       ${k === slotA && c.media[0] ? mediaHTML(c.media[0]) : ''}
       ${k === slotB ? c.media.slice(1).map(mediaHTML).join('') : ''}`; }).join('')}
   </section>` : ''}
-  ${c.blocks ? `<section class="c-blocks">${c.blocks.map((b, bi) => `
-    <article class="c-block${b.film ? ' has-film' : ''}">
-      <p class="label fade">${esc(b.label)}</p>
-      <h2 class="c-block-t fade">${esc(b.title)}</h2>
+  ${c.blocks ? `<section class="c-blocks${c.blocks.length > 1 ? ' is-numbered' : ''}">
+    ${c.blocks.length > 1 ? `<nav class="c-index fade" aria-label="Projects on this page"><ol style="--n:${c.blocks.length}">${c.blocks.map((b, bi) => `
+      <li><a href="#project-${bi + 1}"><span class="c-index-n">${String(bi + 1).padStart(2, '0')}</span><span class="c-index-t">${esc(b.title)}</span><span class="c-index-c">${esc(b.label)}</span></a></li>`).join('')}
+    </ol></nav>` : ''}
+    ${c.blocks.map((b, bi) => `
+    <article class="c-block${b.film ? ' has-film' : ''}" id="project-${bi + 1}">
+      <header class="c-block-head fade">
+        ${c.blocks.length > 1 ? `<span class="c-block-n" aria-hidden="true">${String(bi + 1).padStart(2, '0')}</span>` : ''}
+        <div><p class="label">${esc(b.label)}</p><h2 class="c-block-t">${esc(b.title)}</h2></div>
+      </header>
       ${b.overview ? `<p class="c-block-over fade">${fill(b.overview)}</p>` : ''}
       ${b.text ? `<p class="c-block-text fade">${fill(b.text)}</p>` : ''}
       ${b.line ? `<p class="c-block-line fade">${esc(b.line)}</p>` : ''}
       ${b.film ? filmHTML(b, bi) : ''}
       ${b.social ? socialHTML(b, bi) : ''}
+      ${b.web ? webHTML(b) : ''}
       ${b.spots ? spotsHTML(b, bi) : ''}
       ${b.campaign ? `<div class="c-part-head fade"><h3 class="c-part-t">${esc(b.campaign.label)}</h3></div>` : ''}
       ${b.points ? `<div class="c-points fade">${b.points.map(([h, t]) => `<div><h3 class="label">${esc(h)}</h3><p>${fill(t)}</p></div>`).join('')}</div>` : ''}
@@ -487,6 +520,10 @@ if (c.blocks) {
     const s = c.blocks[+t.dataset.b].social;
     openPhotos(s.slides.map(([n, , , cap]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: cap })), +t.dataset.k);
   }));
+  document.querySelectorAll('.c-proc-btn').forEach((t) => t.addEventListener('click', () => {
+    const s = c.blocks[+t.dataset.b].social;
+    openPhotos(s.process.map(([n, , , cap]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: cap })), +t.dataset.k);
+  }));
   document.querySelectorAll('.c-part-btn').forEach((t) => t.addEventListener('click', () => {
     const pt = c.blocks[+t.dataset.b].parts[+t.dataset.p];
     openPhotos(pt.frames.map(([n, , , cap]) => ({ src: `assets/img/work/ai/${n}.jpg`, title: cap })), +t.dataset.k);
@@ -544,6 +581,27 @@ document.querySelectorAll('.c-one').forEach((b) => b.addEventListener('click', (
   const m = c.modules[+b.dataset.m];
   openPhotos(m.items.map((it) => ({ src: `${base}${it.photo[0]}.jpg`, title: it.photo[3] })), +b.dataset.k);
 }));
+
+// live websites: the embedded site starts loading a little before it scrolls into view (never on phones, which get a
+// link instead). A click on the cover hands the mouse to the site; leaving the frame gives the page back.
+const narrow = matchMedia('(max-width: 760px)');
+const loadEmbed = (f) => { if (!f.src) f.src = f.dataset.src; };
+const eio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !narrow.matches) { loadEmbed(e.target); eio.unobserve(e.target); } }), { rootMargin: '600px 0px' });
+document.querySelectorAll('.c-web-view').forEach((v) => {
+  const f = v.querySelector('.c-web-embed');
+  eio.observe(f);
+  v.querySelector('.c-web-cover').addEventListener('click', (e) => {
+    if (narrow.matches) return;
+    e.preventDefault();
+    loadEmbed(f);
+    v.classList.add('is-live');
+    f.tabIndex = 0;
+    f.focus();
+  });
+  v.addEventListener('mouseleave', () => v.classList.remove('is-live'));
+});
+// a window that widens past phone size looks again (observing anew reports whether the frame is near the screen)
+narrow.addEventListener('change', () => document.querySelectorAll('.c-web-embed').forEach((f) => { eio.unobserve(f); if (!f.src) eio.observe(f); }));
 
 document.querySelectorAll('.c-film').forEach((box) => box.querySelector('.c-film-play').addEventListener('click', (e) => {
   const blk = c.blocks[+box.dataset.b], f = blk.film || blk.social;

@@ -685,7 +685,7 @@ export const PROJECTS = [
     // word for those assets. One block per class (ADV208, ADV206, VIS207); no cover at the top of the page, the Jollibee
     // film opens its block.
     id: 'adv208', name: 'AI Ad Creative', line: 'AI Script & Film',
-    title: 'AI Ad Creative', sub: 'Jollibee · Claude · Lunar New Year',
+    title: 'AI Ad Creative', sub: 'Jollibee · Claude · Social & Web Design',
     role: 'AI script, storyboard and film', year: 'Spring – Fall 2026',
     facts: [['Classes', 'ADV208 · ADV206 · VIS207'], ['Made with', 'AI image, video and voice tools']],
     img: 'assets/img/work/ai/jollibee-cover.jpg',
@@ -768,30 +768,34 @@ export const PROJECTS = [
           // Audience and idea from her rationale (GPA/VIS 207/WK9/交pj2/03_SOCIAL_Xu_RATIONALE). Her words on AI: it
           // "helped me explore compositions, which I then revised". The Alamy goat in her brainstorm folder is watermarked
           // stock and stays out. Images only, as little text as possible (Scarlett, 2026-12-07).
-          label: 'VIS207 · Fall 2026', title: 'Lunar New Year · Make Some Room!',
-          // the animated carousel (35 s, no sound) plays where the cover goes; the six slides after it sit beside it
+          label: 'VIS207 · Fall 2026', title: 'Social & Web Design', // named after the class's two assignments
+          // a piece: one assignment inside a project, under a small heading (what it is · its name). The carousel sits
+          // beside its notes (audience, idea, process) so the whole piece stays about one screen tall. Her logo (project 1)
+          // was taken off this page (Scarlett, 2026-12-17).
           social: {
-            label: 'Instagram carousel', count: '7 slides',
+            label: 'Instagram carousel', count: '7 slides', name: 'Make Some Room!',
             file: 'assets/video/make-some-room.mp4', poster: 'assets/img/work/ai/vis207-slide-1.jpg',
             slides: [['vis207-slide-1', 1600, 1599, 'Make Some Room!'], ['vis207-slide-2', 1600, 1599, 'Look Around!'], ['vis207-slide-3', 1600, 1599, 'Pick Your Lucky Dish'], ['vis207-slide-4', 1600, 1599, 'More Than One Way to Celebrate'], ['vis207-slide-5', 1600, 1599, 'Pass It On'], ['vis207-slide-6', 1600, 1599, 'Beyond the Front Door'], ['vis207-slide-7', 1600, 1599, 'Make It Yours']],
+            notes: [
+              ['Audience', 'Asian and international students who celebrate Lunar New Year, and students curious to join.'],
+              ['Idea', 'A red plastic stool. At home, extra stools came out whenever guests arrived.'],
+              ['Process', 'Sketches by hand → drafts in ChatGPT → collage in Photoshop → motion in Adobe Express.'],
+            ],
+            // small pictures under the process line; each opens full size
+            process: [['vis207-sketchbook', 2000, 1500, 'Sketchbook'], ['vis207-draft-1', 1122, 1402, 'Draft · ChatGPT'], ['vis207-draft-2', 1024, 1536, 'Draft · ChatGPT'], ['vis207-draft-3', 1024, 1536, 'Draft · ChatGPT'], ['vis207-draft-4', 1573, 1000, 'Draft · ChatGPT']],
           },
-          points: [
-            ['Audience', 'Asian and international students who celebrate Lunar New Year, and students curious to join.'],
-            ['Idea', 'A red plastic stool. At home, extra stools came out whenever guests arrived.'],
-          ],
-          // parts: a heading, then steps and/or one row of pictures that open full size (tall: a taller row)
-          parts: [
-            {
-              title: 'Process',
-              steps: [['Sketches', 'By hand'], ['Drafts', 'ChatGPT', 'chatgpt.svg'], ['Collage', 'Photoshop'], ['Motion', 'Adobe Express']],
-              frames: [['vis207-sketchbook', 2000, 1500, 'Sketchbook'], ['vis207-draft-1', 1122, 1402, 'Draft · ChatGPT'], ['vis207-draft-2', 1024, 1536, 'Draft · ChatGPT'], ['vis207-draft-3', 1024, 1536, 'Draft · ChatGPT'], ['vis207-draft-4', 1573, 1000, 'Draft · ChatGPT']],
-            },
-            {
-              // her personal logo, from VIS207 project 1 (WK4–5): the 徐 with an S through it, the mark in this site's corner
-              title: 'Logo', lead: 'The mark at the top of this site started here.', tall: true,
-              frames: [['vis207-logo-sketch', 1279, 1706, 'First sketches'], ['vis207-logo-versions', 1391, 1800, 'Versions']],
-            },
-          ],
+          // VIS207 project 3, Interactive Story Design: the scroll story "What We Make of This Place". Shown as the working
+          // site itself, embedded, so visitors scroll and play with it (Scarlett wants it playable, not a recording,
+          // 2026-12-17). site: the built copy in work/what-we-make/, copied unchanged from her React/Vite project's dist
+          // (26Fall/社团/NHISA/Project/网站/网站; the Figma file was captured from it). The interactions named in the
+          // text are the ones her rationale describes.
+          web: {
+            label: 'Scroll-story website', count: 'Live site', name: 'What We Make of This Place',
+            bar: 'What We Make of This Place — NHISA',
+            site: 'work/what-we-make/index.html',
+            poster: 'assets/img/work/ai/vis207-web-poster.jpg',
+            text: 'A one-page scroll story for Newhouse international students, written and designed for VIS207. The interactions follow the story: snow on hover, lines that connect people, a night that turns into day.',
+          },
         },
       ],
       credits: 'Tool logos belong to their owners: ChatGPT and the Blossom to OpenAI, Gemini to Google, Luma Dream Machine to Luma AI, ElevenLabs to ElevenLabs.',
