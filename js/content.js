@@ -164,6 +164,18 @@ export const PROJECTS = [
         ['assets/img/work/nys-baroque/identity.jpg', 'Visual identity: logo, typography, colors'],
         ['assets/img/work/nys-baroque/instagram.jpg', 'Restructuring the Instagram grid'],
       ],
+      // Both awards went to the whole NYS Baroque team; names and wording follow the two certificates.
+      awards: {
+        label: 'Recognition', title: 'Best Overall Campaign at TNH, Fall 2026',
+        text: 'At TNH’s end-of-semester final pitch, before clients, professors and agency members, our NYS Baroque team took home two awards, including the top honor for the campaign as a whole.',
+        // the thumb is cropped in on the team; it opens the whole photo. [file, crop width, crop height, caption]
+        photo: ['award-team', 2200, 1046, 'The NYS Baroque team with both certificates, TNH final pitch, Fall 2026'],
+        // [award, the certificate's words, file, width, height]
+        items: [
+          ['Best Overall Campaign', 'In recognition of an exceptional campaign from start to finish.', 'award-campaign', 1026, 728],
+          ['Best Creative Concepting', 'In recognition of bold, original, and inspired creative ideas.', 'award-concepting', 1402, 944],
+        ],
+      },
     },
   },
   {

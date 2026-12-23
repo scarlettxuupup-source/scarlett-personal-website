@@ -267,6 +267,21 @@ const metaHTML = (v) => Array.isArray(v) ? v.map((x) => `<span class="c-line">${
 const photoHTML = ([n, w, h, alt], data, cls = '') => `
   <figure class="${cls}" style="--a:${(w / h).toFixed(4)}"><button class="c-pbtn c-one" ${data} aria-label="${esc(`Open photo: ${alt}`)}"><img src="${base}thumbs/${n}.jpg" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy"></button><figcaption>${fill(alt)}</figcaption></figure>`;
 
+// awards (NYS Baroque): the team large, then each certificate laid over the photo's edge with its award beside it (beneath on phones)
+const awardsHTML = (a) => {
+  const btn = (n, w, h, alt, k) => `<button class="c-award-btn" data-k="${k}" aria-label="${esc(`Open photo: ${alt}`)}"><img src="${base}thumbs/${n}.jpg" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy"></button>`;
+  return `
+  <section class="c-awards">
+    <p class="label fade">${esc(a.label)}</p>
+    <h2 class="c-awards-t fade">${esc(a.title)}</h2>
+    <p class="c-awards-text fade">${fill(a.text)}</p>
+    <div class="c-awards-team fade">${btn(...a.photo, 0)}</div>
+    <div class="c-awards-list">
+      ${a.items.map(([t, d, n, w, h], k) => `<div class="c-award fade">${btn(n, w, h, `Certificate of Achievement: ${t}`, k + 1)}<div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`).join('')}
+    </div>
+  </section>`;
+};
+
 // ---- Bosch: one redrawn figure per program (no system names, codes, people or data) ----
 const progFig = (f) => {
   if (!f) return '';
@@ -467,6 +482,7 @@ document.getElementById('case').innerHTML = `
   ${c.modules ? c.modules.map(moduleHTML).join('') : ''}
   ${c.credits ? `<p class="c-credits fade">${fill(c.credits)}</p>` : ''}
   ${c.slides ? `<section class="c-slides">${c.slides.map(([src, cap]) => `<figure class="fade"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</section>` : ''}
+  ${c.awards ? awardsHTML(c.awards) : ''}
   <a class="c-next" href="case.html?p=${next.id}">
     <span class="label">Next</span>
     <span class="c-next-title">${esc(next.title)} <span aria-hidden="true">→</span></span>
@@ -571,6 +587,10 @@ document.querySelectorAll('.c-site-view').forEach((v) => {
 document.querySelectorAll('.c-gal-btn').forEach((b) => b.addEventListener('click', () => {
   const row = c.modules[+b.dataset.m].rows[+b.dataset.r];
   openPhotos(row.photos.map(([n, , , alt]) => ({ src: `${base}${n}.jpg`, title: alt })), +b.dataset.k);
+}));
+document.querySelectorAll('.c-award-btn').forEach((b) => b.addEventListener('click', () => {
+  const { photo, items } = c.awards;
+  openPhotos([{ src: `${base}${photo[0]}.jpg`, title: photo[3] }, ...items.map(([t, , n]) => ({ src: `${base}${n}.jpg`, title: `Certificate of Achievement: ${t}` }))], +b.dataset.k);
 }));
 document.querySelectorAll('.c-one').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.s != null || b.dataset.mp != null) {

@@ -662,6 +662,33 @@ button.cr:hover .cr-go, button.cr:focus-visible .cr-go { opacity: 1; }
 .c-slides img { width: 100%; border-radius: 4px; }
 .c-slides figcaption { margin-top: 10px; font-size: 15px; color: var(--ivory-2); }
 
+/* awards (NYS Baroque): the team photo runs wide; the certificates lie over its lower edge, each at its own angle */
+.c-awards { max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: 8vh var(--gutter) 8vh; }
+.c-awards-t { margin-top: 12px; font-size: clamp(28px, 3.2vw, 48px); font-weight: 400; letter-spacing: -.02em; line-height: 1.12; }
+.c-awards-text { margin-top: 18px; max-width: 40em; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.6; }
+.c-award-btn { display: block; width: 100%; padding: 0; border-radius: 4px; overflow: hidden; }
+.c-award-btn img { display: block; width: 100%; height: auto; }
+.c-award-btn:focus-visible { outline: 1px solid var(--moon); outline-offset: 3px; }
+.c-awards-team { margin-top: 40px; }
+.c-awards-list { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; padding: 0 0 0 2%; }
+.c-award { display: grid; grid-template-columns: 54% 1fr; gap: 32px; align-items: end; margin-top: -84px; }
+.c-award:nth-child(2) { margin-top: -60px; }
+.c-award .c-award-btn { border-radius: 2px; rotate: -5deg; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); transition: rotate .4s var(--ease), scale .4s var(--ease); }
+.c-award:nth-child(2) .c-award-btn { rotate: 4deg; }
+.c-award .c-award-btn:hover, .c-award .c-award-btn:focus-visible { rotate: 0deg; scale: 1.04; }
+.c-award h3 { font-size: clamp(19px, 1.6vw, 23px); font-weight: 500; }
+.c-award p { margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ivory-2); }
+@media (max-width: 760px) {
+  .c-awards-team { margin-inline: calc(-1 * var(--gutter)); }
+  .c-awards-team .c-award-btn { border-radius: 0; }
+  .c-awards-list { grid-template-columns: 1fr 1fr; gap: 28px 20px; padding: 0; }
+  .c-award { display: block; margin-top: -22px; }
+  .c-award:nth-child(2) { margin-top: -10px; }
+  .c-award h3 { margin-top: 22px; }
+  .c-award p { font-size: 15px; }
+  }
+@media (prefers-reduced-motion: reduce) { .c-award .c-award-btn { transition: none; } }
+
 /* sections with more than one paragraph, a list, and a clear outside link (TEDxXuhui Youth) */
 .c-sec-body > * + * { margin-top: 18px; }
 .c-sec-list h3 { font-size: 15px; font-weight: 500; letter-spacing: .02em; color: var(--ivory); }
