@@ -2,6 +2,7 @@ import { PROJECTS, FILMS } from './content.js';
 import { DotField, sampleImage } from './dots.js';
 import { initChrome, fullName, plainName } from './chrome.js';
 import { openPhotos } from './lightbox.js';
+import { absolutHTML, initAbsolut, PHONES } from './absolut.js';
 
 initChrome({ home: 'index.html' });
 
@@ -433,7 +434,7 @@ const mediaHTML = (m) => {
 };
 
 document.getElementById('case').innerHTML = `
-  <section class="c-hero">
+  ${c.page === 'absolut' ? absolutHTML() : `<section class="c-hero">
     <a class="back inv" href="index.html#p-${p.id}">← All work</a>
     ${p.full && plainName(p.full) !== p.title
       // a short name's full name sits in the small label above the title, the letters that make the short name lit
@@ -442,7 +443,7 @@ document.getElementById('case').innerHTML = `
     <h1 class="c-title${c.longTitle ? ' c-title-long' : ''} rv">${esc(p.title)}</h1>
     <p class="c-sub fade">${fill(p.sub)}</p>
     <dl class="c-meta fade">${c.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${metaHTML(v)}</dd></div>`).join('')}</dl>
-  </section>
+  </section>`}
   ${c.site ? siteHTML(c.site) : ''}
   ${c.cover === false ? '' : `<div class="c-cover"><div class="p-media" id="cover"><img alt="${esc(p.title)}" ${p.img ? `src="${p.img}"` : ''}>${p.img ? '' : '<span class="ph-tag">Placeholder image</span>'}${c.video ? '<button class="c-play" id="coverPlay"><span class="play">Play the film</span></button>' : ''}</div>${c.coverCaption ? `<p class="c-cover-cap fade">${fill(c.coverCaption)}</p>` : ''}</div>`}
   ${c.sections.length ? `<section class="c-body">
@@ -588,6 +589,8 @@ document.querySelectorAll('.c-gal-btn').forEach((b) => b.addEventListener('click
   const row = c.modules[+b.dataset.m].rows[+b.dataset.r];
   openPhotos(row.photos.map(([n, , , alt]) => ({ src: `${base}${n}.jpg`, title: alt })), +b.dataset.k);
 }));
+if (c.page === 'absolut') initAbsolut();
+document.querySelectorAll('.ab-phone').forEach((b) => b.addEventListener('click', () => openPhotos(PHONES, +b.dataset.k)));
 document.querySelectorAll('.c-award-btn').forEach((b) => b.addEventListener('click', () => {
   const { photo, items } = c.awards;
   openPhotos([{ src: `${base}${photo[0]}.jpg`, title: photo[3] }, ...items.map(([t, , n]) => ({ src: `${base}${n}.jpg`, title: `Certificate of Achievement: ${t}` }))], +b.dataset.k);
@@ -736,7 +739,11 @@ if (cover && !p.img) {
 }
 
 // the cover gathers from dots on arrival, with the gold dot as its seal
-if (!cover) { /* no cover, no gathering */ }
+if (c.page && !reduced) { // its own layout: only the night sky behind it
+  const field = new DotField(document.getElementById('dots'), document.getElementById('gold'));
+  addEventListener('resize', () => field.resize());
+  field.start();
+} else if (!cover) { /* no cover, no gathering */ }
 else if (reduced) cover.classList.toggle('ph-on', !p.img);
 else {
   const field = new DotField(document.getElementById('dots'), document.getElementById('gold'));
